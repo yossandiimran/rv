@@ -137,10 +137,14 @@
     }
     .room-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .avatar {
-      width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%;
-      display: grid; place-items: center; background: #6a7175; color: #fff;
+      width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; overflow: hidden;
+      display: grid; place-items: center; background: #6a7175; color: #fff; user-select: none; -webkit-user-select: none;
     }
-    :root[data-theme="dark"] .avatar { background: #6a7175; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar.group .ic { width: 58%; height: 58%; }
+    .avatar-btn { border-radius: 50%; flex: 0 0 auto; display: block; }
+    .avatar-slot { display: flex; }
+    .back-btn { margin-left: -6px; }
     .room-text { min-width: 0; }
     .room-text h1 { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .room-text p { margin: 1px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -404,6 +408,34 @@
       font-size: 18px; font-weight: 600; color: #fff; background: rgba(0, 168, 132, .78);
     }
 
+    /* ---------- Boot, daftar room, profil ---------- */
+    .boot { flex: 1; display: grid; place-items: center; background: var(--panel-2); }
+    .spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid rgba(134, 150, 160, .3); border-top-color: var(--green); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--panel-2); }
+    .room-list { flex: 1; overflow-y: auto; }
+    .list-title { padding: 14px 18px 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--green); }
+    .room-row { display: flex; align-items: center; gap: 14px; padding: 10px 16px; cursor: pointer; border-bottom: 1px solid var(--line); transition: background .12s; }
+    .room-row:hover, .room-row:focus-visible { background: rgba(134, 150, 160, .14); outline: none; }
+    .room-row-body { flex: 1; min-width: 0; }
+    .room-row-title { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .room-row-sub { margin-top: 2px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-action { flex: 0 0 auto; }
+    .list-empty { margin: 48px auto; max-width: 300px; padding: 0 20px; text-align: center; line-height: 1.55; color: var(--muted); }
+
+    .form-error { padding: 9px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.4; text-align: left; color: var(--danger); background: rgba(234, 0, 56, .1); }
+    .link-btn { padding: 6px 10px; font-weight: 600; color: var(--green); }
+    .danger-link { color: var(--danger); }
+    .profile-body { flex: 1; overflow-y: auto; width: min(100%, 420px); margin: 0 auto; padding: 26px 20px 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .profile-body .field, .profile-body .primary-btn { width: 100%; }
+    .profile-photo { position: relative; }
+    .photo-btn { position: absolute; right: 0; bottom: 0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--green); box-shadow: 0 2px 8px rgba(11, 20, 26, .3); }
+    .field-label { align-self: flex-start; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .field:disabled { opacity: .7; }
+    .fd-hint { margin: 8px 0 12px; font-size: 13px; color: var(--muted); }
+    .dialog .field { margin-top: 2px; }
+
     /* ---------- Mode embed (?embed=1): layar penuh, dipakai di dalam games/index.html ---------- */
     :root.embed { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .embed body { padding: 0; background: var(--panel); }
@@ -460,29 +492,85 @@
       <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
       <symbol id="i-camera" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 5h3.2l1.6-2h6.4l1.6 2H20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
       <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 4h-3.17L15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 11.5V13H9v2.5L5.5 12 9 8.5V11h6V8.5l3.5 3.5-3.5 3.5z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+      <symbol id="i-arrow-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
     </defs>
   </svg>
 
   <main class="app" id="app" aria-label="Aplikasi chat">
-    <section id="loginScreen" class="login">
+    <section id="bootScreen" class="boot"><div class="spinner" aria-label="Memuat"></div></section>
+
+    <section id="authScreen" class="login hidden">
       <div class="login-box">
         <div class="login-logo"><svg class="ic"><use href="#i-chat"/></svg></div>
         <div>
-          <h1 class="login-title">Masuk Chat</h1>
-          <p class="login-copy">Isi username dulu, lalu mulai ngobrol bareng di <b id="loginRoom">room</b>.</p>
+          <h1 id="authTitle" class="login-title">Masuk</h1>
+          <p id="authCopy" class="login-copy">Masuk dengan username dan password kamu.</p>
         </div>
-        <form id="loginForm" class="login-form" autocomplete="off">
-          <input id="usernameInput" class="field" name="username" maxlength="24" placeholder="Username kamu" required>
-          <button class="primary-btn" type="submit">Masuk</button>
+        <form id="authForm" class="login-form">
+          <input id="authUser" class="field" name="username" placeholder="Username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          <input id="authName" class="field hidden" name="displayName" placeholder="Nama tampilan (display name)" maxlength="30" autocomplete="nickname">
+          <input id="authPass" class="field" name="password" type="password" placeholder="Password" minlength="6" maxlength="64" autocomplete="current-password" required>
+          <div id="authError" class="form-error hidden" role="alert"></div>
+          <button id="authSubmit" class="primary-btn" type="submit">Masuk</button>
         </form>
+        <button id="authSwitch" class="link-btn" type="button">Belum punya akun? Daftar</button>
+      </div>
+    </section>
+
+    <section id="homeScreen" class="screen hidden">
+      <header class="app-header">
+        <div class="room-title">
+          <button id="homeAvatar" class="avatar-btn" type="button" title="Profil saya" aria-label="Profil saya"></button>
+          <div class="room-text">
+            <h1>Chat</h1>
+            <p id="homeSub">-</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="addBtn" class="round-btn" type="button" title="Tambah chat" aria-label="Tambah chat"><svg class="ic"><use href="#i-plus"/></svg></button>
+          <button id="homeMore" class="round-btn" type="button" title="Menu" aria-label="Menu"><svg class="ic"><use href="#i-more"/></svg></button>
+        </div>
+        <div id="homeMenu" class="dropdown hidden" role="menu">
+          <button id="homeProfileBtn" class="menu-item" type="button" role="menuitem"><svg class="ic"><use href="#i-person"/></svg><span>Profil saya</span></button>
+          <button id="homeThemeBtn" class="menu-item" type="button" role="menuitem"><svg id="homeThemeIcon" class="ic"><use href="#i-moon"/></svg><span id="homeThemeLabel">Mode gelap</span></button>
+          <button id="logoutBtn" class="menu-item danger" type="button" role="menuitem"><svg class="ic"><use href="#i-switch"/></svg><span>Keluar</span></button>
+        </div>
+      </header>
+      <div id="roomList" class="room-list"></div>
+    </section>
+
+    <section id="profileScreen" class="screen hidden">
+      <header class="app-header">
+        <div class="room-title">
+          <button id="profileBack" class="round-btn back-btn" type="button" aria-label="Kembali"><svg class="ic"><use href="#i-arrow-back"/></svg></button>
+          <div class="room-text"><h1>Profil</h1></div>
+        </div>
+      </header>
+      <div class="profile-body">
+        <div class="profile-photo">
+          <div id="profileAvatar"></div>
+          <button id="photoBtn" class="photo-btn" type="button" title="Ganti foto" aria-label="Ganti foto profil"><svg class="ic"><use href="#i-camera"/></svg></button>
+        </div>
+        <input id="photoInput" type="file" accept="image/*" hidden>
+        <button id="photoRemove" class="link-btn hidden" type="button">Hapus foto</button>
+        <label class="field-label" for="profileName">Nama tampilan</label>
+        <input id="profileName" class="field" maxlength="30" autocomplete="off">
+        <label class="field-label" for="profileUser">Username</label>
+        <input id="profileUser" class="field" disabled>
+        <div id="profileError" class="form-error hidden" role="alert"></div>
+        <button id="profileSave" class="primary-btn" type="button">Simpan</button>
+        <button id="profileLogout" class="link-btn danger-link" type="button">Keluar dari akun</button>
       </div>
     </section>
 
     <header id="chatHeader" class="app-header hidden">
       <div class="room-title">
-        <div class="avatar" aria-hidden="true"><svg class="ic"><use href="#i-group"/></svg></div>
+        <button id="backBtn" class="round-btn back-btn" type="button" aria-label="Kembali ke daftar room"><svg class="ic"><use href="#i-arrow-back"/></svg></button>
+        <div id="chatAvatar" class="avatar-slot"></div>
         <div class="room-text">
-          <h1>Room Chat</h1>
+          <h1 id="chatTitle">Room</h1>
           <p id="subtitle">-</p>
         </div>
       </div>
@@ -491,12 +579,11 @@
         <button id="moreBtn" class="round-btn" type="button" title="Menu" aria-label="Menu"><svg class="ic"><use href="#i-more"/></svg></button>
       </div>
       <div id="dropdown" class="dropdown hidden" role="menu">
-        <div id="whoAmI" class="who">-</div>
         <button id="notifyBtn" class="menu-item" type="button" role="menuitem"><svg class="ic"><use href="#i-bell"/></svg><span>Notifikasi</span><small id="notifyState"></small></button>
         <button id="soundBtn" class="menu-item" type="button" role="menuitem"><svg class="ic"><use href="#i-volume"/></svg><span>Suara pesan masuk</span><small id="soundState"></small></button>
         <button id="themeBtn" class="menu-item" type="button" role="menuitem"><svg id="themeIcon" class="ic"><use href="#i-moon"/></svg><span id="themeLabel">Mode gelap</span></button>
-        <button id="changeUserBtn" class="menu-item" type="button" role="menuitem"><svg class="ic"><use href="#i-switch"/></svg><span>Ganti username</span></button>
-        <button id="clearBtn" class="menu-item danger not-embed" type="button" role="menuitem"><svg class="ic"><use href="#i-trash"/></svg><span>Hapus semua chat</span></button>
+        <button id="hideAllBtn" class="menu-item" type="button" role="menuitem"><svg class="ic"><use href="#i-close"/></svg><span>Kosongkan tampilan chat</span></button>
+        <button id="clearBtn" class="menu-item danger hidden" type="button" role="menuitem"><svg class="ic"><use href="#i-trash"/></svg><span>Hapus semua chat</span></button>
       </div>
     </header>
 
@@ -562,6 +649,18 @@
       <div id="dialogActions" class="dialog-actions"></div>
     </div>
   </div>
+  <div id="formDialog" class="overlay hidden" role="dialog" aria-modal="true">
+    <form id="fdForm" class="dialog" autocomplete="off">
+      <p id="fdTitle"></p>
+      <input id="fdInput" class="field" autocapitalize="none" spellcheck="false">
+      <p id="fdHint" class="fd-hint"></p>
+      <div id="fdError" class="form-error hidden" role="alert"></div>
+      <div class="dialog-actions">
+        <button id="fdSubmit" class="dlg-btn" type="submit">OK</button>
+        <button id="fdCancel" class="dlg-btn" type="button">Batal</button>
+      </div>
+    </form>
+  </div>
   <div id="lightbox" class="overlay lightbox hidden"><img id="lightboxImg" alt="Foto"></div>
   <div id="camera" class="camera hidden" role="dialog" aria-label="Kamera">
     <video id="camVideo" playsinline muted autoplay></video>
@@ -576,6 +675,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
     import {
+      get,
       getDatabase,
       limitToLast,
       onDisconnect,
@@ -588,14 +688,22 @@
       set,
       update
     } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
+    import {
+      createUserWithEmailAndPassword,
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
 
     /* ================= Konfigurasi ================= */
-    const USER_KEY = "simple-chat-username";
     const THEME_KEY = "simple-chat-theme";
     const SOUND_KEY = "simple-chat-sound";
-    // Karakter . # $ [ ] / tidak boleh ada di path Firebase.
-    const ROOM_ID = (new URLSearchParams(window.location.search).get("room") || "private-room").replace(/[.#$\[\]\/]/g, "_");
-    const HIDDEN_KEY = `simple-chat-hidden-${ROOM_ID}`;
+    const EMAIL_DOMAIN = "rv-chat.app";               // username -> username@rv-chat.app (tidak pernah dikirimi email)
+    const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+    const ROOM_SLUG_RE = /^[a-z0-9_-]{2,40}$/;
+    const PERSONAL_RE = /^([a-z0-9_]{3,20})-([a-z0-9_]{3,20})$/;
+    const EMBED = document.documentElement.classList.contains("embed");
     const MAX_MESSAGES = 100;   // jumlah pesan yang diambil saat pertama buka
     const PAGE_SIZE = 50;       // tambahan pesan tiap scroll ke atas
     const MAX_TEXT = 2000;
@@ -616,18 +724,16 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const roomRef = (path) => ref(db, `rooms/${ROOM_ID}/${path}`);
-    const messagesRef = roomRef("messages");
+    const auth = getAuth(app);
+    // Semua data chat ada di rooms/{id}/..., id room diambil dari room yang sedang dibuka.
+    const roomRef = (path) => ref(db, `rooms/${currentRoom.id}/${path}`);
+    const messagesRef = () => roomRef("messages");
 
     /* ================= Elemen ================= */
     const $ = (id) => document.getElementById(id);
     const appEl = $("app");
-    const loginScreen = $("loginScreen");
-    const loginForm = $("loginForm");
-    const usernameInput = $("usernameInput");
     const chatHeader = $("chatHeader");
     const subtitleEl = $("subtitle");
-    const whoAmI = $("whoAmI");
     const messagesWrap = $("messagesWrap");
     const messagesEl = $("messages");
     const fab = $("fab");
@@ -648,10 +754,18 @@
     const searchBar = $("searchBar");
     const searchInput = $("searchInput");
 
-    $("loginRoom").textContent = ROOM_ID === "private-room" ? "room ini" : `room ${ROOM_ID}`;
-
     /* ================= State ================= */
-    let username = localStorage.getItem(USER_KEY) || "";
+    let me = null;                // { uid, username, displayName, photo }
+    let usersMap = {};            // uid -> profil (live)
+    let roomListMap = {};         // id -> { name, createdBy, createdAt }  (room grup)
+    let myRoomIds = {};           // id -> true  (chat personal milik saya)
+    let currentRoom = null;       // { id, type: "group" | "personal", name?, createdBy?, otherUid?, otherName? }
+    let sessionUnsubs = [];
+    let roomUnsubs = [];
+    let booted = false;
+    let registering = false;
+    let pendingDisplayName = "";
+    let lockToRoom = EMBED && new URLSearchParams(location.search).has("room");
     let messages = [];
     let firebaseReady = false;
     let initialLoaded = false;
@@ -680,13 +794,27 @@
     const knownIds = new Set();
     const nodeCache = new Map();
 
-    try { hiddenIds = new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]")); } catch (e) { /* abaikan */ }
-
     /* ================= Util ================= */
     const serverNow = () => Date.now() + serverOffset;
-    const userKey = (name) => encodeURIComponent(name).replace(/\./g, "%2E");
-    const decodeKey = (key) => { try { return decodeURIComponent(key); } catch (e) { return key; } };
-    const myKey = () => userKey(username);
+    const nameOf = (uid, fallback) => (uid && usersMap[uid] && usersMap[uid].displayName) || fallback || "Pengguna";
+    const senderId = (m) => m.uid || `legacy:${m.user || ""}`;
+    const senderName = (m) => nameOf(m.uid, m.user);
+    const isMine = (m) => !!me && !!m.uid && m.uid === me.uid;
+    const hiddenKey = () => `simple-chat-hidden-${me ? me.uid : "x"}-${currentRoom ? currentRoom.id : "x"}`;
+    const userByUsername = (name) => Object.entries(usersMap).find(([, u]) => u && u.username === name) || null;
+    const personalId = (a, b) => [a, b].sort().join("-");
+    const slugify = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+    const replyRef = (m) => {
+      const r = { id: m.id, user: senderName(m), text: snippetOf(m), image: !!m.image };
+      if (m.uid) r.uid = m.uid;
+      return r;
+    };
+
+    function onDbError(error) {
+      console.error(error);
+      const text = String((error && (error.code || error.message)) || "");
+      toast(/permission/i.test(text) ? "Akses ditolak oleh Database Rules." : `Firebase: ${text}`);
+    }
     const safe = (promise) => Promise.resolve(promise).catch(() => {});
     const findMessage = (id) => messages.find((m) => m.id === id);
     const snippetOf = (m) => m.deleted ? "Pesan dihapus" : (m.text ? m.text.slice(0, 120) : (m.image ? "📷 Foto" : (m.audio ? "🎤 Pesan suara" : "")));
@@ -741,11 +869,11 @@
       toastTimer = setTimeout(() => node.classList.add("hidden"), 2400);
     }
 
-    function showDialog(text, actions) {
+    function showDialog(text, actions, onCancel) {
       $("dialogText").textContent = text;
       const box = $("dialogActions");
       box.replaceChildren();
-      for (const action of [...actions, { label: "Batal" }]) {
+      for (const action of [...actions, { label: "Batal", run: onCancel }]) {
         const btn = el("button", `dlg-btn${action.danger ? " danger" : ""}`, action.label);
         btn.type = "button";
         btn.addEventListener("click", () => {
@@ -809,7 +937,7 @@
 
     function subscribeMessages() {
       if (unsubMessages) unsubMessages();
-      unsubMessages = onValue(query(messagesRef, limitToLast(messageLimit)), (snapshot) => {
+      unsubMessages = onValue(query(messagesRef(), limitToLast(messageLimit)), (snapshot) => {
         firebaseReady = true;
         const data = snapshot.val() || {};
         const next = Object.entries(data)
@@ -841,12 +969,6 @@
       subscribeMessages();
     }
 
-    subscribeMessages();
-
-    onValue(roomRef("typing"), (snap) => { typingMap = snap.val() || {}; updateSubtitle(); });
-    onValue(roomRef("presence"), (snap) => { presenceMap = snap.val() || {}; updateSubtitle(); });
-    onValue(roomRef("lastSeen"), (snap) => { lastSeenMap = snap.val() || {}; updateSubtitle(); });
-    onValue(roomRef("reads"), (snap) => { readsMap = snap.val() || {}; renderMessages(); });
     setInterval(updateSubtitle, 2000);
 
     /* ================= Pesan masuk: suara, notifikasi, badge ================= */
@@ -861,12 +983,12 @@
       const tail = messages.length ? Number(messages[messages.length - 1].createdAt) || 0 : 0;
       const fresh = next.filter((m) => !knownIds.has(m.id));
       fresh.forEach((m) => knownIds.add(m.id));
-      if (!username) return;
+      if (!me) return;
       for (let i = fresh.length - 1; i >= 0; i--) {
         if ((Number(fresh[i].createdAt) || 0) < tail) fresh.splice(i, 1);
       }
 
-      const incoming = fresh.filter((m) => m.user !== username && !m.deleted && !hiddenIds.has(m.id));
+      const incoming = fresh.filter((m) => m.uid !== me.uid && !m.deleted && !hiddenIds.has(m.id));
       if (!incoming.length) return;
 
       playPing();
@@ -875,9 +997,9 @@
 
       if (canShowNotification()) {
         const last = incoming[incoming.length - 1];
-        new Notification(`Pesan dari ${last.user}`, {
+        new Notification(currentRoom && currentRoom.type === "group" ? `${senderName(last)} di ${currentRoom.name}` : `Pesan dari ${senderName(last)}`, {
           body: last.text || (last.audio ? "🎤 Pesan suara" : "📷 Foto"),
-          tag: `chat-${ROOM_ID}`,
+          tag: `chat-${currentRoom ? currentRoom.id : "room"}`,
           renotify: true
         });
       }
@@ -931,11 +1053,11 @@
     }
 
     function markRead() {
-      if (!username || document.hidden || !isAtBottom() || messagesWrap.classList.contains("hidden")) return;
+      if (!me || !currentRoom || document.hidden || !isAtBottom() || messagesWrap.classList.contains("hidden")) return;
       const newest = messages.reduce((max, m) => Math.max(max, Number(m.createdAt) || 0), 0);
       if (newest <= lastReadSent) return;
       lastReadSent = newest;
-      safe(set(roomRef(`reads/${myKey()}`), newest));
+      safe(set(roomRef(`reads/${me.uid}`), newest));
     }
 
     messagesEl.addEventListener("scroll", syncBottomState, { passive: true });
@@ -947,7 +1069,7 @@
     /* ================= Presence & mengetik ================= */
     function startPresence() {
       stopPresence();
-      const key = myKey();
+      const key = me.uid;
       const connId = Math.random().toString(36).slice(2, 10);
       const presenceRef = roomRef(`presence/${key}/${connId}`);
       const typingRef = roomRef(`typing/${key}`);
@@ -978,11 +1100,11 @@
     let lastTypingSent = 0;
 
     function notifyTyping() {
-      if (!username) return;
+      if (!me || !currentRoom) return;
       const now = Date.now();
       if (now - lastTypingSent > 2500) {
         lastTypingSent = now;
-        safe(set(roomRef(`typing/${myKey()}`), serverNow()));
+        safe(set(roomRef(`typing/${me.uid}`), serverNow()));
       }
       clearTimeout(typingTimer);
       typingTimer = setTimeout(stopTyping, 4000);
@@ -992,43 +1114,47 @@
       clearTimeout(typingTimer);
       if (!lastTypingSent) return;
       lastTypingSent = 0;
-      safe(remove(roomRef(`typing/${myKey()}`)));
+      if (me && currentRoom) safe(remove(roomRef(`typing/${me.uid}`)));
     }
 
     function updateSubtitle() {
-      if (!username) return;
-      const me = myKey();
+      if (!me || !currentRoom) return;
+      const personal = currentRoom.type === "personal";
       const now = serverNow();
       const typing = Object.entries(typingMap)
-        .filter(([key, ts]) => key !== me && now - Number(ts) < TYPING_TTL)
-        .map(([key]) => decodeKey(key));
+        .filter(([uid, ts]) => uid !== me.uid && now - Number(ts) < TYPING_TTL)
+        .map(([uid]) => nameOf(uid));
 
       subtitleEl.classList.toggle("typing", typing.length > 0);
 
       if (typing.length) {
-        subtitleEl.textContent = typing.length === 1
-          ? `${typing[0]} sedang mengetik...`
-          : `${typing.length} orang sedang mengetik...`;
+        subtitleEl.textContent = personal
+          ? "sedang mengetik..."
+          : (typing.length === 1 ? `${typing[0]} sedang mengetik...` : `${typing.length} orang sedang mengetik...`);
         return;
       }
 
-      const online = Object.keys(presenceMap).filter((key) => key !== me && presenceMap[key]).map(decodeKey);
+      const online = Object.keys(presenceMap).filter((uid) => uid !== me.uid && presenceMap[uid]).map((uid) => nameOf(uid));
       if (online.length) {
-        subtitleEl.textContent = online.length <= 3 ? `${online.join(", ")} online` : `${online.length} orang online`;
+        subtitleEl.textContent = personal
+          ? "online"
+          : (online.length <= 3 ? `${online.join(", ")} online` : `${online.length} orang online`);
         return;
       }
 
       const lastSeen = Object.entries(lastSeenMap)
-        .filter(([key]) => key !== me)
+        .filter(([uid]) => uid !== me.uid)
         .map(([, ts]) => Number(ts) || 0)
         .reduce((max, ts) => Math.max(max, ts), 0);
-      subtitleEl.textContent = lastSeen ? `terakhir dilihat ${lastSeenLabel(lastSeen)}` : (ROOM_ID === "private-room" ? "Belum ada yang online" : `room ${ROOM_ID}`);
+      subtitleEl.textContent = lastSeen
+        ? `terakhir dilihat ${lastSeenLabel(lastSeen)}`
+        : (personal ? `@${currentRoom.otherName}` : "Belum ada yang online");
     }
 
     /* ================= Render pesan ================= */
     function matchesSearch(m) {
       if (!searchQuery) return true;
-      const haystack = `${m.deleted ? "" : (m.text || "")} ${m.user || ""}`.toLowerCase();
+      const haystack = `${m.deleted ? "" : (m.text || "")} ${senderName(m)}`.toLowerCase();
       return haystack.includes(searchQuery);
     }
 
@@ -1038,7 +1164,7 @@
       stickNext = false;
 
       const othersReadMax = Object.entries(readsMap)
-        .filter(([key]) => key !== myKey())
+        .filter(([key]) => key !== me.uid)
         .reduce((max, [, ts]) => Math.max(max, Number(ts) || 0), 0);
 
       const visible = messages.filter((m) => !hiddenIds.has(m.id) && matchesSearch(m));
@@ -1050,9 +1176,9 @@
         const newDay = !prev || dayStart(prev.createdAt) !== dayStart(created);
         if (newDay && !searchQuery) nodes.push(el("div", "day-chip", dayLabel(created)));
 
-        const first = newDay || prev.user !== m.user || created - Number(prev.createdAt) > GROUP_GAP_MS;
+        const first = newDay || senderId(prev) !== senderId(m) || created - Number(prev.createdAt) > GROUP_GAP_MS;
         const status = created <= othersReadMax ? "read" : "sent";
-        const sig = JSON.stringify([username, first, status, m.user, m.text, m.deleted, m.editedAt, m.reactions, m.reply, m.image ? m.image.length : 0, m.audio ? m.audio.length : 0, m.dur, created]);
+        const sig = JSON.stringify([me.uid, first, status, senderName(m), m.reply ? nameOf(m.reply.uid, m.reply.user) : "", m.reactions ? Object.keys(m.reactions).map((u) => nameOf(u)).join("|") : "", m.text, m.deleted, m.editedAt, m.reactions, m.reply, m.image ? m.image.length : 0, m.audio ? m.audio.length : 0, m.dur, created]);
 
         let cached = nodeCache.get(m.id);
         if (!cached || cached.sig !== sig) {
@@ -1100,10 +1226,10 @@
     }
 
     function buildMessage(m, first, status) {
-      const mine = m.user === username;
+      const mine = isMine(m);
       const node = el("article", `msg ${mine ? "me" : "other"}${first ? " first" : ""}`);
       node.dataset.id = m.id;
-      node.style.setProperty("--hue", hueOf(m.user || "?"));
+      node.style.setProperty("--hue", hueOf(senderId(m)));
 
       const bubble = el("div", "bubble");
       const hasImage = !!m.image && !m.deleted;
@@ -1123,15 +1249,15 @@
         bubble.appendChild(menuBtn);
       }
 
-      if (!mine && first) bubble.appendChild(el("div", "sender", m.user));
+      if (!mine && first && currentRoom && currentRoom.type !== "personal") bubble.appendChild(el("div", "sender", senderName(m)));
 
       if (m.reply && !m.deleted) {
         const quote = el("div", "quote");
         quote.dataset.jump = m.reply.id;
-        quote.style.setProperty("--hue", hueOf(m.reply.user || "?"));
+        quote.style.setProperty("--hue", hueOf(m.reply.uid || m.reply.user || "?"));
         const body = el("div");
         body.append(
-          el("div", "q-name", m.reply.user === username ? "Kamu" : m.reply.user),
+          el("div", "q-name", me && m.reply.uid === me.uid ? "Kamu" : nameOf(m.reply.uid, m.reply.user)),
           el("div", "q-text", m.reply.text || (m.reply.image ? "📷 Foto" : ""))
         );
         quote.appendChild(body);
@@ -1175,14 +1301,14 @@
         const groups = new Map();
         for (const [key, emoji] of reactionEntries) {
           if (!groups.has(emoji)) groups.set(emoji, []);
-          groups.get(emoji).push(decodeKey(key));
+          groups.get(emoji).push({ uid: key, name: nameOf(key) });
         }
         const row = el("div", "reactions");
         for (const [emoji, names] of groups) {
-          const chip = el("button", `reaction${names.includes(username) ? " mine" : ""}`, emoji);
+          const chip = el("button", `reaction${names.some((x) => x.uid === me.uid) ? " mine" : ""}`, emoji);
           chip.type = "button";
           chip.dataset.react = emoji;
-          chip.title = names.join(", ");
+          chip.title = names.map((x) => x.name).join(", ");
           if (names.length > 1) chip.appendChild(el("span", "", String(names.length)));
           row.appendChild(chip);
         }
@@ -1289,8 +1415,8 @@
       closeMenu();
       const m = findMessage(id);
       if (!m || m.deleted) return;
-      const mine = m.user === username;
-      const myReaction = m.reactions ? m.reactions[myKey()] : null;
+      const mine = isMine(m);
+      const myReaction = m.reactions ? m.reactions[me.uid] : null;
 
       const pop = el("div", "popover");
       const bar = el("div", "react-bar");
@@ -1339,6 +1465,7 @@
     document.addEventListener("click", (event) => {
       if (popover && !popover.contains(event.target) && !event.target.closest("[data-action='menu']")) closeMenu();
       if (!dropdown.classList.contains("hidden") && !dropdown.contains(event.target) && !$("moreBtn").contains(event.target)) dropdown.classList.add("hidden");
+      if (!$("homeMenu").classList.contains("hidden") && !$("homeMenu").contains(event.target) && !$("homeMore").contains(event.target)) $("homeMenu").classList.add("hidden");
       if (!emojiPanel.classList.contains("hidden") && !emojiPanel.contains(event.target) && !emojiToggle.contains(event.target)) closeEmoji();
     });
     messagesEl.addEventListener("scroll", closeMenu, { passive: true });
@@ -1361,11 +1488,11 @@
     }
 
     function toggleReaction(id, emoji) {
-      if (!username) return;
+      if (!me || !currentRoom) return;
       const m = findMessage(id);
       if (!m || m.deleted) return;
-      const reactionRef = roomRef(`messages/${id}/reactions/${myKey()}`);
-      const current = m.reactions ? m.reactions[myKey()] : null;
+      const reactionRef = roomRef(`messages/${id}/reactions/${me.uid}`);
+      const current = m.reactions ? m.reactions[me.uid] : null;
       safe(current === emoji ? remove(reactionRef) : set(reactionRef, emoji));
     }
 
@@ -1377,7 +1504,7 @@
 
     function deleteForMe(m) {
       hiddenIds.add(m.id);
-      try { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hiddenIds].slice(-500))); } catch (e) { /* abaikan */ }
+      try { localStorage.setItem(hiddenKey(), JSON.stringify([...hiddenIds].slice(-1000))); } catch (e) { /* abaikan */ }
       renderMessages();
     }
 
@@ -1405,7 +1532,7 @@
 
     function renderContext() {
       if (!ctx) { ctxBar.classList.add("hidden"); updateSendState(); return; }
-      $("ctxName").textContent = ctx.type === "edit" ? "Edit pesan" : `Membalas ${ctx.msg.user === username ? "diri sendiri" : ctx.msg.user}`;
+      $("ctxName").textContent = ctx.type === "edit" ? "Edit pesan" : `Membalas ${isMine(ctx.msg) ? "diri sendiri" : senderName(ctx.msg)}`;
       $("ctxText").textContent = snippetOf(ctx.msg);
       ctxBar.classList.remove("hidden");
       updateSendState();
@@ -1487,7 +1614,7 @@
     });
 
     let dragDepth = 0;
-    appEl.addEventListener("dragenter", (event) => { if (!username) return; event.preventDefault(); dragDepth++; $("dropHint").classList.remove("hidden"); });
+    appEl.addEventListener("dragenter", (event) => { if (!me || !currentRoom) return; event.preventDefault(); dragDepth++; $("dropHint").classList.remove("hidden"); });
     appEl.addEventListener("dragover", (event) => event.preventDefault());
     appEl.addEventListener("dragleave", () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $("dropHint").classList.add("hidden"); });
     appEl.addEventListener("drop", (event) => {
@@ -1495,7 +1622,7 @@
       dragDepth = 0;
       $("dropHint").classList.add("hidden");
       const file = [...event.dataTransfer.files].find((f) => f.type.startsWith("image/"));
-      if (file && username) attachImage(file);
+      if (file && me && currentRoom) attachImage(file);
     });
 
     /* ================= Kirim pesan ================= */
@@ -1517,7 +1644,7 @@
 
     async function sendMessage() {
       const text = messageInput.value.trim().slice(0, MAX_TEXT);
-      if (!username) return;
+      if (!me || !currentRoom) return;
       playPingUnlock();
 
       if (ctx && ctx.type === "edit") {
@@ -1535,14 +1662,14 @@
 
       if (!text && !pendingImage) { startRecording(); return; }
 
-      const message = { user: username, text, createdAt: serverNow() };
+      const message = { uid: me.uid, text, createdAt: serverNow() };
       if (pendingImage) {
         message.image = pendingImage.data;
         message.iw = pendingImage.w;
         message.ih = pendingImage.h;
       }
       if (ctx && ctx.type === "reply") {
-        message.reply = { id: ctx.msg.id, user: ctx.msg.user, text: snippetOf(ctx.msg), image: !!ctx.msg.image };
+        message.reply = replyRef(ctx.msg);
       }
 
       const backup = { text: messageInput.value, image: pendingImage, ctx };
@@ -1556,7 +1683,7 @@
       stickNext = true;
 
       try {
-        await push(messagesRef, message);
+        await push(messagesRef(), message);
       } catch (error) {
         messageInput.value = backup.text;
         ctx = backup.ctx;
@@ -1620,7 +1747,7 @@
     }
 
     async function startRecording() {
-      if (recorder || !username) return;
+      if (recorder || !me || !currentRoom) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
         toast(window.isSecureContext ? "Browser ini belum support rekam suara" : "Rekam suara butuh HTTPS atau localhost");
         return;
@@ -1699,14 +1826,15 @@
     }
 
     function sendVoice(data, dur) {
-      const message = { user: username, text: "", createdAt: serverNow(), audio: data, dur };
+      if (!me || !currentRoom) return;
+      const message = { uid: me.uid, text: "", createdAt: serverNow(), audio: data, dur };
       if (ctx && ctx.type === "reply") {
-        message.reply = { id: ctx.msg.id, user: ctx.msg.user, text: snippetOf(ctx.msg), image: !!ctx.msg.image };
+        message.reply = replyRef(ctx.msg);
         ctx = null;
         renderContext();
       }
       stickNext = true;
-      push(messagesRef, message).catch((error) => toast(`Gagal kirim pesan suara: ${error.message}`));
+      push(messagesRef(), message).catch((error) => toast(`Gagal kirim pesan suara: ${error.message}`));
     }
 
     $("recCancel").addEventListener("click", cancelRecording);
@@ -1961,10 +2089,7 @@
     }
 
     function updateMenuState() {
-      whoAmI.textContent = `Masuk sebagai ${username} · room ${ROOM_ID}`;
-      const dark = document.documentElement.dataset.theme === "dark";
-      $("themeLabel").textContent = dark ? "Mode terang" : "Mode gelap";
-      $("themeIcon").firstElementChild.setAttribute("href", dark ? "#i-sun" : "#i-moon");
+      applyThemeLabels();
       $("soundState").textContent = soundOn ? "Aktif" : "Mati";
 
       const notifyState = $("notifyState");
@@ -2000,16 +2125,10 @@
       dropdown.classList.add("hidden");
     });
 
-    $("changeUserBtn").addEventListener("click", () => {
-      dropdown.classList.add("hidden");
-      usernameInput.value = username;
-      showLogin();
-    });
-
     $("clearBtn").addEventListener("click", () => {
       dropdown.classList.add("hidden");
       showDialog("Hapus semua chat di room ini untuk semua orang?", [
-        { label: "Hapus semua", danger: true, run: () => { safe(remove(messagesRef)); safe(remove(roomRef("reads"))); } }
+        { label: "Hapus semua", danger: true, run: () => { safe(remove(messagesRef())); safe(remove(roomRef("reads"))); } }
       ]);
     });
 
@@ -2018,6 +2137,8 @@
       closeMenu();
       closeEmoji();
       dropdown.classList.add("hidden");
+      $("homeMenu").classList.add("hidden");
+      $("formDialog").classList.add("hidden");
       $("dialog").classList.add("hidden");
       $("lightbox").classList.add("hidden");
       closeCamera();
@@ -2025,49 +2146,714 @@
       if (ctx) cancelContext();
     });
 
-    /* ================= Login ================= */
-    loginForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const nextName = usernameInput.value.trim().slice(0, 24);
-      if (!nextName) return;
+    /* ================= Layar & tema ================= */
+    const bootScreen = $("bootScreen");
+    const authScreen = $("authScreen");
+    const homeScreen = $("homeScreen");
+    const profileScreen = $("profileScreen");
+    const screens = {
+      boot: [bootScreen],
+      auth: [authScreen],
+      home: [homeScreen],
+      profile: [profileScreen],
+      chat: [chatHeader, messagesWrap, composerWrap]
+    };
+    let currentScreen = "boot";
 
-      if (nextName !== username) { stopTyping(); stopPresence(); lastReadSent = 0; }
-      username = nextName;
-      localStorage.setItem(USER_KEY, username);
-      showChat();
+    function showScreen(name) {
+      currentScreen = name;
+      for (const [key, nodes] of Object.entries(screens)) nodes.forEach((node) => node.classList.toggle("hidden", key !== name));
+      if (name !== "chat") searchBar.classList.add("hidden");
+      dropdown.classList.add("hidden");
+      $("homeMenu").classList.add("hidden");
+      closeMenu();
+      closeEmoji();
+    }
+
+    function applyThemeLabels() {
+      const dark = document.documentElement.dataset.theme === "dark";
+      for (const [label, iconId] of [["themeLabel", "themeIcon"], ["homeThemeLabel", "homeThemeIcon"]]) {
+        $(label).textContent = dark ? "Mode terang" : "Mode gelap";
+        $(iconId).firstElementChild.setAttribute("href", dark ? "#i-sun" : "#i-moon");
+      }
+    }
+
+    /* ================= Avatar ================= */
+    function avatarNode(profile, size, isGroup) {
+      const node = el("div", "avatar");
+      node.style.width = node.style.height = `${size}px`;
+      if (isGroup) {
+        node.classList.add("group");
+        node.appendChild(icon("group"));
+        return node;
+      }
+      if (profile && profile.photo) {
+        const img = el("img");
+        img.src = profile.photo;
+        img.alt = "";
+        node.appendChild(img);
+        return node;
+      }
+      const label = ((profile && (profile.displayName || profile.username)) || "?").trim().charAt(0).toUpperCase() || "?";
+      node.textContent = label;
+      node.style.background = `hsl(${hueOf(profile ? (profile.username || profile.displayName || "?") : "?")}, 45%, 42%)`;
+      node.style.fontWeight = "600";
+      node.style.fontSize = `${Math.round(size * 0.42)}px`;
+      return node;
+    }
+
+    /* ================= Form input (dialog) ================= */
+    let formSubmit = null;
+
+    function askInput({ title, hint, placeholder, submitLabel, maxLength, onSubmit }) {
+      $("fdTitle").textContent = title;
+      $("fdHint").textContent = hint || "";
+      const input = $("fdInput");
+      input.value = "";
+      input.placeholder = placeholder || "";
+      input.maxLength = maxLength || 40;
+      $("fdError").classList.add("hidden");
+      $("fdSubmit").textContent = submitLabel || "OK";
+      formSubmit = onSubmit;
+      $("formDialog").classList.remove("hidden");
+      input.focus();
+    }
+
+    $("fdForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = $("fdSubmit");
+      submit.disabled = true;
+      let problem = null;
+      try { problem = await formSubmit($("fdInput").value); } catch (error) { problem = errorText(error); }
+      submit.disabled = false;
+      if (problem) {
+        $("fdError").textContent = problem;
+        $("fdError").classList.remove("hidden");
+      } else {
+        $("formDialog").classList.add("hidden");
+      }
+    });
+    $("fdCancel").addEventListener("click", () => $("formDialog").classList.add("hidden"));
+
+    /* ================= Daftar & masuk ================= */
+    let authMode = "login";
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const register = mode === "register";
+      $("authTitle").textContent = register ? "Daftar" : "Masuk";
+      $("authCopy").textContent = register
+        ? "Buat akun baru. Username dipakai untuk masuk dan tidak bisa diubah nanti."
+        : "Masuk dengan username dan password kamu.";
+      $("authName").classList.toggle("hidden", !register);
+      $("authPass").autocomplete = register ? "new-password" : "current-password";
+      $("authSubmit").textContent = register ? "Daftar" : "Masuk";
+      $("authSwitch").textContent = register ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar";
+      showAuthError("");
+    }
+
+    function showAuthError(text) {
+      const box = $("authError");
+      box.textContent = text;
+      box.classList.toggle("hidden", !text);
+    }
+
+    function errorText(error) {
+      const code = String((error && error.code) || "");
+      const known = {
+        "auth/email-already-in-use": "Username sudah dipakai, coba yang lain.",
+        "auth/invalid-credential": "Username atau password salah.",
+        "auth/invalid-login-credentials": "Username atau password salah.",
+        "auth/wrong-password": "Username atau password salah.",
+        "auth/user-not-found": "Username atau password salah.",
+        "auth/weak-password": "Password minimal 6 karakter.",
+        "auth/invalid-email": "Username tidak valid.",
+        "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi beberapa saat.",
+        "auth/network-request-failed": "Tidak ada koneksi internet.",
+        "auth/operation-not-allowed": "Login Email/Password belum diaktifkan di Firebase Console (Authentication > Sign-in method)."
+      };
+      if (known[code]) return known[code];
+      if (/permission/i.test(code + String((error && error.message) || ""))) return "Akses database ditolak. Pastikan Database Rules sudah dipasang.";
+      return (error && error.message) || "Terjadi kesalahan.";
+    }
+
+    $("authSwitch").addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+
+    $("authForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const username = $("authUser").value.trim().toLowerCase().replace(/^@/, "");
+      const password = $("authPass").value;
+      if (!USERNAME_RE.test(username)) { showAuthError("Username 3-20 karakter: huruf kecil, angka, atau underscore (_)."); return; }
+      if (password.length < 6) { showAuthError("Password minimal 6 karakter."); return; }
+
+      const displayName = ($("authName").value.trim() || username).slice(0, 30);
+      const submit = $("authSubmit");
+      submit.disabled = true;
+      showAuthError("");
+      let created = false;
+
+      try {
+        if (authMode === "register") {
+          registering = true;
+          pendingDisplayName = displayName;
+          const cred = await createUserWithEmailAndPassword(auth, `${username}@${EMAIL_DOMAIN}`, password);
+          created = true;
+          await set(ref(db, `usernames/${username}`), cred.user.uid);
+          await set(ref(db, `users/${cred.user.uid}`), { username, displayName, createdAt: serverTimestamp() });
+        } else {
+          await signInWithEmailAndPassword(auth, `${username}@${EMAIL_DOMAIN}`, password);
+        }
+        $("authPass").value = "";
+      } catch (error) {
+        showAuthError(errorText(error));
+        // Akun sudah terbuat tapi profil gagal ditulis: keluar dulu, profil dilengkapi otomatis saat masuk berikutnya.
+        if (created) signOut(auth);
+      } finally {
+        registering = false;
+        pendingDisplayName = "";
+        submit.disabled = false;
+      }
     });
 
-    function showLogin() {
-      cancelRecording();
-      closeCamera();
-      stopTyping();
-      loginScreen.classList.remove("hidden");
-      chatHeader.classList.add("hidden");
-      searchBar.classList.add("hidden");
-      messagesWrap.classList.add("hidden");
-      composerWrap.classList.add("hidden");
-      usernameInput.focus();
+    /* ================= Sesi ================= */
+    onAuthStateChanged(auth, (user) => {
+      if (user) startSession(user); else endSession();
+    });
+
+    function endSession() {
+      teardownSession();
+      showScreen("auth");
     }
 
-    function showChat() {
-      loginScreen.classList.add("hidden");
-      chatHeader.classList.remove("hidden");
-      messagesWrap.classList.remove("hidden");
-      composerWrap.classList.remove("hidden");
+    function teardownSession() {
+      leaveRoom();
+      sessionUnsubs.forEach((fn) => fn());
+      sessionUnsubs = [];
+      me = null;
+      usersMap = {};
+      roomListMap = {};
+      myRoomIds = {};
+      booted = false;
+    }
+
+    function startSession(user) {
+      teardownSession();
+      showScreen("boot");
+      const emailName = String(user.email || "").split("@")[0];
+      me = { uid: user.uid, username: emailName, displayName: pendingDisplayName || emailName, photo: "" };
+
+      const ready = { users: false, rooms: false, mine: false };
+      const tryBoot = () => {
+        if (booted || !me || !ready.users || !ready.rooms || !ready.mine) return;
+        booted = true;
+        route();
+      };
+      const failed = (key) => (error) => { ready[key] = true; onDbError(error); tryBoot(); };
+
+      sessionUnsubs.push(
+        onValue(ref(db, "users"), (snap) => {
+          usersMap = snap.val() || {};
+          if (usersMap[user.uid]) me = { uid: user.uid, ...usersMap[user.uid] };
+          else if (!registering) ensureProfile(user);
+          ready.users = true;
+          onUsersChanged();
+          tryBoot();
+        }, failed("users")),
+
+        onValue(ref(db, "roomList"), (snap) => {
+          roomListMap = snap.val() || {};
+          ready.rooms = true;
+          onRoomsChanged();
+          tryBoot();
+        }, failed("rooms")),
+
+        onValue(ref(db, `userRooms/${user.uid}`), (snap) => {
+          myRoomIds = snap.val() || {};
+          ready.mine = true;
+          if (currentScreen === "home") renderHome();
+          tryBoot();
+        }, failed("mine"))
+      );
+    }
+
+    // Akun ada tapi profil belum (mis. pendaftaran terputus): lengkapi dari username di email login.
+    let creatingProfile = false;
+    async function ensureProfile(user) {
+      if (creatingProfile) return;
+      creatingProfile = true;
+      try {
+        const name = String(user.email || "").split("@")[0];
+        if (!USERNAME_RE.test(name)) return;
+        await set(ref(db, `usernames/${name}`), user.uid).catch(() => {});
+        await set(ref(db, `users/${user.uid}`), { username: name, displayName: name, createdAt: serverTimestamp() });
+      } catch (error) {
+        onDbError(error);
+      } finally {
+        creatingProfile = false;
+      }
+    }
+
+    function onUsersChanged() {
+      if (!me) return;
+      if (currentScreen === "home") renderHome();
+      if (currentRoom) { updateChatHeader(); renderMessages(); updateSubtitle(); }
+    }
+
+    function onRoomsChanged() {
+      if (!me) return;
+      if (currentScreen === "home") renderHome();
+      if (currentRoom && currentRoom.type === "group" && booted) {
+        const info = roomListMap[currentRoom.id];
+        if (!info) {
+          toast("Room ini sudah dihapus");
+          lockToRoom = false;
+          goHome();
+        } else if (info.name !== currentRoom.name) {
+          currentRoom.name = info.name;
+          updateChatHeader();
+        }
+      }
+    }
+
+    /* ================= Navigasi & URL ================= */
+    function urlFor(roomId) {
+      const params = new URLSearchParams(location.search);
+      if (roomId) params.set("room", roomId); else params.delete("room");
+      const query = params.toString();
+      return location.pathname + (query ? `?${query}` : "");
+    }
+
+    function navigateToRoom(room) {
+      history.pushState({ room: room.id }, "", urlFor(room.id));
+      enterRoom(room);
+    }
+
+    function goHome() {
+      history.pushState({}, "", urlFor(null));
+      showHome();
+    }
+
+    function showHome() {
+      leaveRoom();
+      showScreen("home");
+      renderHome();
+    }
+
+    function resolveRoom(rawId) {
+      const id = String(rawId || "").trim().toLowerCase();
+      const info = roomListMap[id];
+      if (info) return { room: { id, type: "group", name: info.name, createdBy: info.createdBy } };
+
+      const match = id.match(PERSONAL_RE);
+      if (match && (match[1] === me.username || match[2] === me.username)) {
+        const otherName = match[1] === me.username ? match[2] : match[1];
+        const entry = userByUsername(otherName);
+        if (!entry) return { reason: `User "${otherName}" tidak ditemukan.` };
+        return { room: { id: personalId(me.username, otherName), type: "personal", otherUid: entry[0], otherName } };
+      }
+      if (match && userByUsername(match[1]) && userByUsername(match[2])) return { reason: "Kamu tidak punya akses ke chat ini." };
+      return { missing: id };
+    }
+
+    function route() {
+      if (!me) return;
+      const roomParam = new URLSearchParams(location.search).get("room");
+      if (!roomParam) { showHome(); return; }
+
+      const result = resolveRoom(roomParam);
+      if (result.room) {
+        if (result.room.id !== roomParam) history.replaceState({}, "", urlFor(result.room.id));
+        enterRoom(result.room);
+        return;
+      }
+
+      lockToRoom = false;
+      showHome();
+      if (result.reason) {
+        toast(result.reason);
+        history.replaceState({}, "", urlFor(null));
+        return;
+      }
+      if (!ROOM_SLUG_RE.test(result.missing)) {
+        toast("Room tidak ditemukan");
+        history.replaceState({}, "", urlFor(null));
+        return;
+      }
+      showDialog(`Room "${result.missing}" belum ada. Buat room ini?`, [
+        { label: "Buat room", run: () => createGroup(result.missing).then((problem) => { if (problem) toast(problem); }).catch((error) => toast(errorText(error))) }
+      ], () => history.replaceState({}, "", urlFor(null)));
+    }
+
+    window.addEventListener("popstate", () => { if (me && booted) route(); });
+
+    /* ================= Daftar room ================= */
+    function roomRow({ avatar, title, sub, onOpen, action }) {
+      const row = el("div", "room-row");
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      const body = el("div", "room-row-body");
+      body.append(el("div", "room-row-title", title), el("div", "room-row-sub", sub));
+      row.append(avatar, body);
+      if (action) {
+        const btn = el("button", "round-btn row-action");
+        btn.type = "button";
+        btn.title = action.label;
+        btn.setAttribute("aria-label", action.label);
+        btn.appendChild(icon(action.icon));
+        btn.addEventListener("click", (event) => { event.stopPropagation(); action.run(); });
+        row.appendChild(btn);
+      }
+      row.addEventListener("click", onOpen);
+      row.addEventListener("keydown", (event) => { if (event.key === "Enter") onOpen(); });
+      return row;
+    }
+
+    function renderHome() {
+      if (!me) return;
+      $("homeSub").textContent = `Halo, ${me.displayName}`;
+      $("homeAvatar").replaceChildren(avatarNode(me, 40));
+
+      const personals = Object.keys(myRoomIds)
+        .map((id) => {
+          const otherName = id.split("-").find((part) => part !== me.username);
+          if (!otherName) return null;
+          const entry = userByUsername(otherName);
+          return { id, otherName, uid: entry ? entry[0] : null, profile: entry ? entry[1] : null };
+        })
+        .filter(Boolean)
+        .sort((a, b) => (a.profile ? a.profile.displayName : a.otherName).localeCompare(b.profile ? b.profile.displayName : b.otherName));
+
+      const groups = Object.entries(roomListMap)
+        .map(([id, info]) => ({ id, ...info }))
+        .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+
+      const nodes = [];
+
+      if (personals.length) {
+        nodes.push(el("div", "list-title", "Chat personal"));
+        for (const p of personals) {
+          nodes.push(roomRow({
+            avatar: avatarNode(p.profile || { username: p.otherName }, 46),
+            title: p.profile ? p.profile.displayName : p.otherName,
+            sub: `@${p.otherName}`,
+            onOpen: () => {
+              if (!p.uid) { toast("User tidak ditemukan"); return; }
+              navigateToRoom({ id: p.id, type: "personal", otherUid: p.uid, otherName: p.otherName });
+            },
+            action: { icon: "close", label: "Hapus dari daftar", run: () => confirmRemovePersonal(p) }
+          }));
+        }
+      }
+
+      if (groups.length) {
+        nodes.push(el("div", "list-title", "Room grup"));
+        for (const g of groups) {
+          const mineRoom = g.createdBy === me.uid;
+          nodes.push(roomRow({
+            avatar: avatarNode(null, 46, true),
+            title: g.name,
+            sub: `Dibuat oleh ${mineRoom ? "kamu" : nameOf(g.createdBy)}`,
+            onOpen: () => navigateToRoom({ id: g.id, type: "group", name: g.name, createdBy: g.createdBy }),
+            action: mineRoom ? { icon: "trash", label: "Hapus room", run: () => confirmDeleteGroup(g) } : null
+          }));
+        }
+      }
+
+      if (!nodes.length) {
+        nodes.push(el("div", "list-empty", "Belum ada room. Tekan + untuk membuat room grup atau memulai chat personal."));
+      }
+      $("roomList").replaceChildren(...nodes);
+    }
+
+    $("addBtn").addEventListener("click", () => {
+      showDialog("Mau mulai apa?", [
+        { label: "Chat personal", run: promptPersonal },
+        { label: "Buat room grup", run: promptGroup }
+      ]);
+    });
+
+    function promptGroup() {
+      askInput({
+        title: "Buat room grup",
+        hint: "Nama room jadi alamatnya, mis. \"Room Bersama\" menjadi ?room=room-bersama",
+        placeholder: "Nama room",
+        submitLabel: "Buat",
+        maxLength: 40,
+        onSubmit: (value) => createGroup(value)
+      });
+    }
+
+    async function createGroup(rawName) {
+      const name = String(rawName).trim().slice(0, 40);
+      if (!name) return "Isi nama room dulu.";
+      const id = slugify(name);
+      if (!ROOM_SLUG_RE.test(id)) return "Nama room tidak valid. Pakai huruf atau angka.";
+      if (roomListMap[id]) return "Nama room sudah dipakai.";
+      const match = id.match(PERSONAL_RE);
+      if (match && userByUsername(match[1]) && userByUsername(match[2])) return "Nama ini bentrok dengan chat personal. Pakai nama lain.";
+
+      await set(ref(db, `roomList/${id}`), { name, createdBy: me.uid, createdAt: serverTimestamp() });
+      navigateToRoom({ id, type: "group", name, createdBy: me.uid });
+      return null;
+    }
+
+    function promptPersonal() {
+      askInput({
+        title: "Chat personal",
+        hint: "Masukkan username teman kamu (bukan nama tampilannya).",
+        placeholder: "username",
+        submitLabel: "Mulai chat",
+        maxLength: 21,
+        onSubmit: async (value) => {
+          const name = value.trim().toLowerCase().replace(/^@/, "");
+          if (!USERNAME_RE.test(name)) return "Username tidak valid.";
+          if (name === me.username) return "Tidak bisa chat dengan diri sendiri.";
+          const snap = await get(ref(db, `usernames/${name}`));
+          if (!snap.exists()) return "Username tidak ditemukan.";
+          navigateToRoom({ id: personalId(me.username, name), type: "personal", otherUid: snap.val(), otherName: name });
+          return null;
+        }
+      });
+    }
+
+    function confirmDeleteGroup(group) {
+      showDialog(`Hapus room "${group.name}" beserta semua pesannya? Berlaku untuk semua orang.`, [
+        {
+          label: "Hapus room",
+          danger: true,
+          run: async () => {
+            try {
+              // rooms/ dihapus dulu: hak hapusnya bergantung pada roomList/{id}/createdBy.
+              await remove(ref(db, `rooms/${group.id}`));
+              await remove(ref(db, `roomList/${group.id}`));
+              toast("Room dihapus");
+            } catch (error) {
+              toast(`Gagal menghapus room: ${errorText(error)}`);
+            }
+          }
+        }
+      ]);
+    }
+
+    function confirmRemovePersonal(p) {
+      showDialog(`Hapus chat dengan ${p.profile ? p.profile.displayName : p.otherName} dari daftar? Pesannya tidak dihapus.`, [
+        { label: "Hapus dari daftar", danger: true, run: () => safe(remove(ref(db, `userRooms/${me.uid}/${p.id}`))) }
+      ]);
+    }
+
+    /* ================= Masuk / keluar room ================= */
+    function resetRoomState() {
+      messages = [];
+      firebaseReady = false;
+      initialLoaded = false;
       stickNext = true;
+      messageLimit = MAX_MESSAGES;
+      hasMore = true;
+      loadingOlder = false;
+      scrollAnchor = null;
+      searchQuery = "";
+      searchInput.value = "";
+      ctx = null;
+      pendingImage = null;
       unreadCount = 0;
-      cancelContext();
-      clearImage();
+      typingMap = {};
+      presenceMap = {};
+      lastSeenMap = {};
+      readsMap = {};
+      lastReadSent = 0;
+      knownIds.clear();
+      nodeCache.clear();
+      try { hiddenIds = new Set(JSON.parse(localStorage.getItem(hiddenKey()) || "[]")); } catch (e) { hiddenIds = new Set(); }
+
+      messagesEl.replaceChildren();
+      messageInput.value = "";
+      attachBar.classList.add("hidden");
+      fileInput.value = "";
+      $("olderLoader").classList.add("hidden");
+      fab.classList.add("hidden");
+      renderContext();
+      autoGrow();
+      updateUnreadUI();
+    }
+
+    function enterRoom(room) {
+      leaveRoom();
+      currentRoom = room;
+      resetRoomState();
+      showScreen("chat");
+
+      roomUnsubs.push(
+        onValue(roomRef("typing"), (snap) => { typingMap = snap.val() || {}; updateSubtitle(); }, onDbError),
+        onValue(roomRef("presence"), (snap) => { presenceMap = snap.val() || {}; updateSubtitle(); }, onDbError),
+        onValue(roomRef("lastSeen"), (snap) => { lastSeenMap = snap.val() || {}; updateSubtitle(); }, onDbError),
+        onValue(roomRef("reads"), (snap) => { readsMap = snap.val() || {}; renderMessages(); }, onDbError)
+      );
+      subscribeMessages();
       startPresence();
+
+      if (room.type === "personal") {
+        // Chat personal muncul di daftar kedua belah pihak.
+        safe(set(ref(db, `userRooms/${me.uid}/${room.id}`), true));
+        safe(set(ref(db, `userRooms/${room.otherUid}/${room.id}`), true));
+      }
+
+      updateChatHeader();
       updateSubtitle();
       renderMessages();
-      updateSendState();
-      messageInput.focus();
+      if (!matchMedia("(pointer: coarse)").matches) messageInput.focus();
     }
 
-    window.addEventListener("pagehide", () => { stopTyping(); cancelRecording(); closeCamera(); });
+    function leaveRoom() {
+      if (!currentRoom) return;
+      stopTyping();
+      cancelRecording();
+      closeCamera();
+      stopPresence();
+      if (unsubMessages) unsubMessages();
+      unsubMessages = null;
+      roomUnsubs.forEach((fn) => fn());
+      roomUnsubs = [];
+      players.forEach((player) => player.audio.pause());
+      players.clear();
+      activeVoiceId = null;
+      currentRoom = null;
+      document.title = "Chat Room";
+    }
 
-    if (username) showChat(); else showLogin();
+    function updateChatHeader() {
+      if (!currentRoom || !me) return;
+      const room = currentRoom;
+      if (room.type === "personal") {
+        const user = usersMap[room.otherUid];
+        $("chatTitle").textContent = user ? user.displayName : room.otherName;
+        $("chatAvatar").replaceChildren(avatarNode(user || { username: room.otherName, displayName: room.otherName }, 40));
+      } else {
+        $("chatTitle").textContent = room.name;
+        $("chatAvatar").replaceChildren(avatarNode(null, 40, true));
+      }
+      $("backBtn").classList.toggle("hidden", lockToRoom);
+      // Hapus semua pesan hanya untuk pembuat room grup (aturan database yang sama).
+      $("clearBtn").classList.toggle("hidden", !(room.type === "group" && room.createdBy === me.uid));
+    }
+
+    $("backBtn").addEventListener("click", goHome);
+
+    $("hideAllBtn").addEventListener("click", () => {
+      dropdown.classList.add("hidden");
+      showDialog("Kosongkan tampilan chat ini? Pesan hanya disembunyikan di perangkat ini, tidak dihapus untuk orang lain.", [
+        {
+          label: "Kosongkan",
+          danger: true,
+          run: () => {
+            messages.forEach((m) => hiddenIds.add(m.id));
+            try { localStorage.setItem(hiddenKey(), JSON.stringify([...hiddenIds].slice(-1000))); } catch (e) { /* abaikan */ }
+            renderMessages();
+          }
+        }
+      ]);
+    });
+
+    /* ================= Menu beranda & profil ================= */
+    $("homeMore").addEventListener("click", () => { applyThemeLabels(); $("homeMenu").classList.toggle("hidden"); });
+    $("homeAvatar").addEventListener("click", openProfile);
+    $("homeProfileBtn").addEventListener("click", () => { $("homeMenu").classList.add("hidden"); openProfile(); });
+    $("homeThemeBtn").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* abaikan */ }
+      applyThemeLabels();
+      $("homeMenu").classList.add("hidden");
+    });
+    $("logoutBtn").addEventListener("click", () => { $("homeMenu").classList.add("hidden"); signOut(auth); });
+    $("profileLogout").addEventListener("click", () => signOut(auth));
+    $("profileBack").addEventListener("click", showHome);
+
+    let profilePhoto;   // undefined = tidak berubah, "" = hapus foto, string = foto baru
+
+    function openProfile() {
+      if (!me) return;
+      $("profileName").value = me.displayName || "";
+      $("profileUser").value = `@${me.username}`;
+      profilePhoto = undefined;
+      showProfileError("");
+      paintProfileAvatar();
+      showScreen("profile");
+    }
+
+    function showProfileError(text) {
+      const box = $("profileError");
+      box.textContent = text;
+      box.classList.toggle("hidden", !text);
+    }
+
+    function paintProfileAvatar() {
+      const shown = profilePhoto === undefined ? me : { ...me, photo: profilePhoto };
+      $("profileAvatar").replaceChildren(avatarNode(shown, 120));
+      $("photoRemove").classList.toggle("hidden", !shown.photo);
+    }
+
+    // Foto profil dipotong persegi dari tengah, jadi 160px, lalu disimpan sebagai data URL kecil.
+    function squareAvatar(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const side = Math.min(img.width, img.height);
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 160;
+          const g = canvas.getContext("2d");
+          g.fillStyle = "#fff";
+          g.fillRect(0, 0, 160, 160);
+          g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
+          for (const quality of [0.82, 0.65, 0.5]) {
+            const data = canvas.toDataURL("image/jpeg", quality);
+            if (data.length <= 38000) { resolve(data); return; }
+          }
+          reject(new Error("Foto terlalu besar"));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Foto tidak bisa dibaca")); };
+        img.src = url;
+      });
+    }
+
+    $("photoBtn").addEventListener("click", () => $("photoInput").click());
+    $("photoInput").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      if (!file.type.startsWith("image/")) { showProfileError("File harus berupa gambar."); return; }
+      try {
+        profilePhoto = await squareAvatar(file);
+        showProfileError("");
+        paintProfileAvatar();
+      } catch (error) {
+        showProfileError(error.message);
+      }
+    });
+    $("photoRemove").addEventListener("click", () => { profilePhoto = ""; paintProfileAvatar(); });
+
+    $("profileSave").addEventListener("click", async () => {
+      const displayName = $("profileName").value.trim().slice(0, 30);
+      if (!displayName) { showProfileError("Nama tampilan tidak boleh kosong."); return; }
+      const updates = { displayName };
+      if (profilePhoto !== undefined) updates.photo = profilePhoto || null;
+
+      const button = $("profileSave");
+      button.disabled = true;
+      try {
+        await update(ref(db, `users/${me.uid}`), updates);
+        toast("Profil disimpan");
+        showHome();
+      } catch (error) {
+        showProfileError(errorText(error));
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    window.addEventListener("pagehide", () => { stopTyping(); cancelRecording(); closeCamera(); });
+    applyThemeLabels();
   </script>
 </body>
 </html>

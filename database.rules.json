@@ -1,0 +1,110 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['username', 'displayName'])",
+        "username": {
+          ".validate": "newData.isString() && root.child('usernames').child(newData.val()).val() === $uid && (!data.exists() || data.val() === newData.val())"
+        },
+        "displayName": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+        },
+        "photo": {
+          ".validate": "newData.isString() && newData.val().length <= 40000"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "usernames": {
+      "$name": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid && auth.token.email === $name + '@rv-chat.app') || (data.val() === auth.uid && !newData.exists()))",
+        ".validate": "newData.isString() && $name.matches(/^[a-z0-9_]{3,20}$/)"
+      }
+    },
+    "roomList": {
+      ".read": "auth != null",
+      "$room": {
+        ".write": "auth != null && (!data.exists() || data.child('createdBy').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['name', 'createdBy', 'createdAt']) && newData.child('createdBy').val() === auth.uid && $room.matches(/^[a-z0-9_-]{2,40}$/)",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "createdBy": {
+          ".validate": "newData.isString()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "userRooms": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$room": {
+          ".write": "auth != null && (auth.uid === $uid || (newData.val() === true && ($room === root.child('users').child(auth.uid).child('username').val() + '-' + root.child('users').child($uid).child('username').val() || $room === root.child('users').child($uid).child('username').val() + '-' + root.child('users').child(auth.uid).child('username').val())))",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))",
+        ".write": "auth != null && root.child('roomList').child($room).child('createdBy').val() === auth.uid",
+        "messages": {
+          "$id": {
+            ".write": "(auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))) && (!data.exists() || data.child('uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'createdAt']) && newData.child('uid').val() === auth.uid",
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "image": {
+              ".validate": "newData.isString() && newData.val().length <= 460000"
+            },
+            "audio": {
+              ".validate": "newData.isString() && newData.val().length <= 920000"
+            },
+            "reactions": {
+              "$ruid": {
+                ".write": "(auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))) && $ruid === auth.uid",
+                ".validate": "newData.isString() && newData.val().length <= 16"
+              }
+            }
+          }
+        },
+        "typing": {
+          "$uid": {
+            ".write": "(auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))) && $uid === auth.uid"
+          }
+        },
+        "presence": {
+          "$uid": {
+            ".write": "(auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))) && $uid === auth.uid"
+          }
+        },
+        "lastSeen": {
+          "$uid": {
+            ".write": "(auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))) && $uid === auth.uid"
+          }
+        },
+        "reads": {
+          "$uid": {
+            ".write": "(auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))) && $uid === auth.uid"
+          }
+        }
+      }
+    }
+  }
+}

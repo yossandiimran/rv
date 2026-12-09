@@ -105,6 +105,66 @@
           }
         }
       }
+    },
+    "roomMeta": {
+      "$room": {
+        ".read": "auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))",
+        ".write": "auth != null && root.child('roomList').child($room).child('createdBy').val() === auth.uid",
+        "last": {
+          ".write": "auth != null && (root.child('roomList').child($room).exists() || $room.beginsWith(root.child('users').child(auth.uid).child('username').val() + '-') || $room.endsWith('-' + root.child('users').child(auth.uid).child('username').val()))",
+          ".validate": "newData.hasChildren(['uid', 'at']) && newData.child('uid').val() === auth.uid",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "pushSubs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".validate": "newData.hasChildren(['endpoint', 'keys'])",
+          "endpoint": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "keys": {
+            "p256dh": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "auth": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "mutes": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$room": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
     }
   }
 }

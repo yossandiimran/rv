@@ -921,7 +921,7 @@
         if (!chatFrame) {
           chatFrame = document.createElement("iframe");
           chatFrame.title = "Online chat";
-          chatFrame.allow = "notifications";
+          chatFrame.allow = "notifications; camera; microphone";
           chatFrame.src = "../index.html?embed=1&room=" + encodeURIComponent(CHAT_ROOM);
           $("viewChat").append(chatFrame);
         }

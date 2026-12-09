@@ -186,7 +186,9 @@
       background-image: radial-gradient(var(--wallpaper-dot) 1.4px, transparent 1.6px);
       background-size: 22px 22px;
       overscroll-behavior: contain;
+      overflow-anchor: none; /* posisi scroll diatur manual saat memuat pesan lama */
     }
+    .older-loader { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; margin: 0; }
 
     .empty {
       margin: auto; max-width: 340px; padding: 14px 18px; text-align: center;
@@ -329,7 +331,34 @@
     }
     .send-btn:hover { background: var(--green-dark); }
     .send-btn:active { transform: scale(.94); }
-    .send-btn.idle { opacity: .55; }
+
+    .rec-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px 10px; }
+    .rec-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--danger); animation: blink 1s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+    .rec-time { font-variant-numeric: tabular-nums; font-size: 16px; min-width: 38px; }
+    .rec-hint { flex: 1; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Pesan suara */
+    .voice { display: flex; align-items: center; gap: 10px; min-width: min(240px, 62vw); padding: 2px 0 0; }
+    .voice-play { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--green); }
+    .voice-main { flex: 1; min-width: 0; }
+    .voice-track { position: relative; height: 20px; cursor: pointer; }
+    .voice-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: rgba(134, 150, 160, .45); }
+    .voice-fill { position: absolute; left: 0; top: 50%; height: 4px; margin-top: -2px; width: 0; border-radius: 2px; background: var(--green); }
+    .voice-knob { position: absolute; left: 0; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--green); }
+    .voice-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
+    .voice-speed { padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: rgba(134, 150, 160, .25); }
+    .bubble.voice-bubble .foot { float: none; justify-content: flex-end; margin: 0; }
+
+    /* Kamera */
+    .camera { position: fixed; inset: 0; z-index: 85; display: flex; flex-direction: column; background: #000; }
+    .camera video { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; }
+    .camera.mirror video { transform: scaleX(-1); }
+    .cam-bar { display: flex; align-items: center; justify-content: space-around; padding: 18px 20px calc(18px + env(safe-area-inset-bottom, 0px)); background: rgba(0, 0, 0, .55); }
+    .cam-btn { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .16); }
+    .cam-btn:hover { background: rgba(255, 255, 255, .28); }
+    .cam-shot { width: 68px; height: 68px; border-radius: 50%; border: 4px solid #fff; background: rgba(255, 255, 255, .25); transition: transform .1s, background .1s; }
+    .cam-shot:active { transform: scale(.9); background: #fff; }
 
     .emoji-panel {
       position: absolute; left: 8px; bottom: calc(100% + 4px); z-index: 20;
@@ -396,6 +425,9 @@
       .msg-img { max-width: min(260px, 100%); }
       .emoji-grid { grid-template-columns: repeat(7, 1fr); }
       .dropdown { right: 8px; }
+      .composer { gap: 2px; padding: 8px 8px 10px; }
+      .composer .round-btn { width: 36px; }
+      .composer .message-input { margin: 0 4px; }
     }
   </style>
 </head>
@@ -423,6 +455,11 @@
       <symbol id="i-switch" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></symbol>
       <symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 5h3.2l1.6-2h6.4l1.6 2H20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 4h-3.17L15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 11.5V13H9v2.5L5.5 12 9 8.5V11h6V8.5l3.5 3.5-3.5 3.5z"/></symbol>
     </defs>
   </svg>
 
@@ -469,6 +506,7 @@
     </div>
 
     <div id="messagesWrap" class="messages-wrap hidden">
+      <div id="olderLoader" class="day-chip older-loader hidden">Memuat pesan lama...</div>
       <section id="messages" data-selectable class="messages" aria-live="polite"></section>
       <button id="fab" class="fab hidden" type="button" aria-label="Ke pesan terbaru">
         <svg class="ic"><use href="#i-arrow-down"/></svg>
@@ -499,10 +537,20 @@
       <form id="chatForm" class="composer" autocomplete="off">
         <button id="emojiToggle" class="round-btn" type="button" title="Emoji" aria-label="Pilih emoji"><svg class="ic"><use href="#i-smile"/></svg></button>
         <button id="attachBtn" class="round-btn" type="button" title="Kirim foto" aria-label="Kirim foto"><svg class="ic"><use href="#i-image"/></svg></button>
+        <button id="cameraBtn" class="round-btn" type="button" title="Buka kamera" aria-label="Buka kamera"><svg class="ic"><use href="#i-camera"/></svg></button>
         <input id="fileInput" type="file" accept="image/*" hidden>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
         <textarea id="messageInput" class="message-input" name="message" rows="1" maxlength="2000" placeholder="Ketik pesan"></textarea>
-        <button id="sendBtn" class="send-btn idle" type="submit" title="Kirim" aria-label="Kirim pesan"><svg class="ic"><use href="#i-send"/></svg></button>
+        <button id="sendBtn" class="send-btn" type="submit" title="Rekam suara" aria-label="Rekam suara"><svg id="sendIcon" class="ic"><use href="#i-mic"/></svg></button>
       </form>
+
+      <div id="recBar" class="rec-bar hidden">
+        <button id="recCancel" class="round-btn" type="button" title="Batal" aria-label="Batalkan rekaman"><svg class="ic"><use href="#i-trash"/></svg></button>
+        <span class="rec-dot"></span>
+        <span id="recTime" class="rec-time">0:00</span>
+        <span class="rec-hint">Merekam suara...</span>
+        <button id="recSend" class="send-btn" type="button" title="Kirim" aria-label="Kirim pesan suara"><svg class="ic"><use href="#i-send"/></svg></button>
+      </div>
     </footer>
 
     <div id="dropHint" class="drop-hint hidden">Lepas foto di sini untuk dikirim</div>
@@ -515,6 +563,14 @@
     </div>
   </div>
   <div id="lightbox" class="overlay lightbox hidden"><img id="lightboxImg" alt="Foto"></div>
+  <div id="camera" class="camera hidden" role="dialog" aria-label="Kamera">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div class="cam-bar">
+      <button id="camClose" class="cam-btn" type="button" aria-label="Tutup kamera"><svg class="ic"><use href="#i-close"/></svg></button>
+      <button id="camShot" class="cam-shot" type="button" aria-label="Ambil foto"></button>
+      <button id="camFlip" class="cam-btn" type="button" aria-label="Ganti kamera"><svg class="ic"><use href="#i-flip"/></svg></button>
+    </div>
+  </div>
   <div id="toast" class="toast hidden" role="status"></div>
 
   <script type="module">
@@ -540,7 +596,8 @@
     // Karakter . # $ [ ] / tidak boleh ada di path Firebase.
     const ROOM_ID = (new URLSearchParams(window.location.search).get("room") || "private-room").replace(/[.#$\[\]\/]/g, "_");
     const HIDDEN_KEY = `simple-chat-hidden-${ROOM_ID}`;
-    const MAX_MESSAGES = 100;
+    const MAX_MESSAGES = 100;   // jumlah pesan yang diambil saat pertama buka
+    const PAGE_SIZE = 50;       // tambahan pesan tiap scroll ke atas
     const MAX_TEXT = 2000;
     const GROUP_GAP_MS = 5 * 60 * 1000;
     const TYPING_TTL = 6000;
@@ -561,7 +618,6 @@
     const db = getDatabase(app);
     const roomRef = (path) => ref(db, `rooms/${ROOM_ID}/${path}`);
     const messagesRef = roomRef("messages");
-    const latestMessagesQuery = query(messagesRef, limitToLast(MAX_MESSAGES));
 
     /* ================= Elemen ================= */
     const $ = (id) => document.getElementById(id);
@@ -600,6 +656,11 @@
     let firebaseReady = false;
     let initialLoaded = false;
     let stickNext = true;
+    let messageLimit = MAX_MESSAGES;
+    let unsubMessages = null;
+    let hasMore = true;
+    let loadingOlder = false;
+    let scrollAnchor = null;     // { height, top } untuk menjaga posisi scroll saat pesan lama dimuat
     let searchQuery = "";
     let ctx = null;              // { type: "reply" | "edit", msg }
     let pendingImage = null;     // { data, w, h, bytes }
@@ -628,7 +689,7 @@
     const myKey = () => userKey(username);
     const safe = (promise) => Promise.resolve(promise).catch(() => {});
     const findMessage = (id) => messages.find((m) => m.id === id);
-    const snippetOf = (m) => m.deleted ? "Pesan dihapus" : (m.text ? m.text.slice(0, 120) : (m.image ? "📷 Foto" : ""));
+    const snippetOf = (m) => m.deleted ? "Pesan dihapus" : (m.text ? m.text.slice(0, 120) : (m.image ? "📷 Foto" : (m.audio ? "🎤 Pesan suara" : "")));
 
     function hueOf(name) {
       let h = 0;
@@ -746,20 +807,41 @@
     /* ================= Firebase: pesan ================= */
     onValue(ref(db, ".info/serverTimeOffset"), (snap) => { serverOffset = Number(snap.val()) || 0; });
 
-    onValue(latestMessagesQuery, (snapshot) => {
-      firebaseReady = true;
-      const data = snapshot.val() || {};
-      const next = Object.entries(data)
-        .map(([id, message]) => ({ id, ...message }))
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    function subscribeMessages() {
+      if (unsubMessages) unsubMessages();
+      unsubMessages = onValue(query(messagesRef, limitToLast(messageLimit)), (snapshot) => {
+        firebaseReady = true;
+        const data = snapshot.val() || {};
+        const next = Object.entries(data)
+          .map(([id, message]) => ({ id, ...message }))
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-      handleIncoming(next);
-      messages = next;
-      renderMessages();
-    }, (error) => {
-      firebaseReady = false;
-      renderError(`Firebase error: ${error.message}`);
-    });
+        hasMore = next.length >= messageLimit;
+        handleIncoming(next);
+        messages = next;
+        loadingOlder = false;
+        $("olderLoader").classList.add("hidden");
+        renderMessages();
+      }, (error) => {
+        firebaseReady = false;
+        loadingOlder = false;
+        scrollAnchor = null;
+        $("olderLoader").classList.add("hidden");
+        renderError(`Firebase error: ${error.message}`);
+      });
+    }
+
+    // Scroll mentok ke atas -> naikkan batas pesan, langganan diperbarui, pesan lama ikut tampil.
+    function loadOlder() {
+      if (loadingOlder || !hasMore || !firebaseReady || !messages.length) return;
+      loadingOlder = true;
+      scrollAnchor = { height: messagesEl.scrollHeight, top: messagesEl.scrollTop };
+      messageLimit += PAGE_SIZE;
+      $("olderLoader").classList.remove("hidden");
+      subscribeMessages();
+    }
+
+    subscribeMessages();
 
     onValue(roomRef("typing"), (snap) => { typingMap = snap.val() || {}; updateSubtitle(); });
     onValue(roomRef("presence"), (snap) => { presenceMap = snap.val() || {}; updateSubtitle(); });
@@ -775,9 +857,14 @@
         return;
       }
 
+      // Pesan lama yang baru dimuat (createdAt lebih tua dari pesan terakhir) bukan pesan masuk.
+      const tail = messages.length ? Number(messages[messages.length - 1].createdAt) || 0 : 0;
       const fresh = next.filter((m) => !knownIds.has(m.id));
       fresh.forEach((m) => knownIds.add(m.id));
       if (!username) return;
+      for (let i = fresh.length - 1; i >= 0; i--) {
+        if ((Number(fresh[i].createdAt) || 0) < tail) fresh.splice(i, 1);
+      }
 
       const incoming = fresh.filter((m) => m.user !== username && !m.deleted && !hiddenIds.has(m.id));
       if (!incoming.length) return;
@@ -789,7 +876,7 @@
       if (canShowNotification()) {
         const last = incoming[incoming.length - 1];
         new Notification(`Pesan dari ${last.user}`, {
-          body: last.text || "📷 Foto",
+          body: last.text || (last.audio ? "🎤 Pesan suara" : "📷 Foto"),
           tag: `chat-${ROOM_ID}`,
           renotify: true
         });
@@ -852,6 +939,7 @@
     }
 
     messagesEl.addEventListener("scroll", syncBottomState, { passive: true });
+    messagesEl.addEventListener("scroll", () => { if (messagesEl.scrollTop < 120) loadOlder(); }, { passive: true });
     fab.addEventListener("click", () => { scrollToBottom(true); });
     document.addEventListener("visibilitychange", syncBottomState);
     window.addEventListener("focus", syncBottomState);
@@ -946,7 +1034,7 @@
 
     function renderMessages() {
       if (messagesWrap.classList.contains("hidden")) return;
-      const stick = stickNext || isAtBottom();
+      const stick = !scrollAnchor && (stickNext || isAtBottom());
       stickNext = false;
 
       const othersReadMax = Object.entries(readsMap)
@@ -964,7 +1052,7 @@
 
         const first = newDay || prev.user !== m.user || created - Number(prev.createdAt) > GROUP_GAP_MS;
         const status = created <= othersReadMax ? "read" : "sent";
-        const sig = JSON.stringify([username, first, status, m.user, m.text, m.deleted, m.editedAt, m.reactions, m.reply, m.image ? m.image.length : 0, created]);
+        const sig = JSON.stringify([username, first, status, m.user, m.text, m.deleted, m.editedAt, m.reactions, m.reply, m.image ? m.image.length : 0, m.audio ? m.audio.length : 0, m.dur, created]);
 
         let cached = nodeCache.get(m.id);
         if (!cached || cached.sig !== sig) {
@@ -989,7 +1077,25 @@
       }
 
       messagesEl.replaceChildren(...nodes);
-      if (stick) scrollToBottom(false);
+      if (scrollAnchor && !loadingOlder) {
+        // Pesan lama bertambah di atas: geser scroll sebesar tinggi tambahan supaya layar tidak loncat.
+        messagesEl.scrollTop = scrollAnchor.top + (messagesEl.scrollHeight - scrollAnchor.height);
+        scrollAnchor = null;
+      } else if (stick) {
+        scrollToBottom(false);
+      }
+
+      // Player VN: hentikan yang pesannya sudah dihapus, cat ulang sisanya (node bisa saja dibangun ulang).
+      for (const [id, player] of players) {
+        const m = findMessage(id);
+        if (!m || !m.audio) {
+          player.audio.pause();
+          players.delete(id);
+          if (activeVoiceId === id) activeVoiceId = null;
+        } else {
+          paintVoice(id);
+        }
+      }
       syncBottomState();
     }
 
@@ -1002,7 +1108,9 @@
       const bubble = el("div", "bubble");
       const hasImage = !!m.image && !m.deleted;
       const hasText = !!m.text && !m.deleted;
+      const hasAudio = !!m.audio && !m.deleted;
       if (m.deleted) bubble.classList.add("deleted");
+      if (hasAudio) bubble.classList.add("voice-bubble");
       if (hasImage && !hasText) bubble.classList.add("img-only");
       if (hasText && !hasImage && isEmojiOnly(m.text)) bubble.classList.add("emoji-only");
 
@@ -1038,6 +1146,8 @@
         if (m.iw && m.ih) { img.width = m.iw; img.height = m.ih; img.style.aspectRatio = `${m.iw} / ${m.ih}`; }
         bubble.appendChild(img);
       }
+
+      if (hasAudio) bubble.appendChild(buildVoice(m));
 
       if (m.deleted) {
         bubble.appendChild(el("span", "text", mine ? "🚫 Kamu menghapus pesan ini" : "🚫 Pesan ini telah dihapus"));
@@ -1098,6 +1208,9 @@
 
       const menuBtn = event.target.closest("[data-action='menu']");
       if (menuBtn) { openMenu(id, menuBtn); return; }
+
+      const voiceEl = event.target.closest("[data-voice]");
+      if (voiceEl) { handleVoiceClick(id, voiceEl, event); return; }
 
       const jump = event.target.closest("[data-jump]");
       if (jump) { jumpToMessage(jump.dataset.jump); return; }
@@ -1199,7 +1312,7 @@
 
       addItem("reply", "Balas", () => startReply(m));
       if (m.text) addItem("copy", "Salin", () => copyText(m.text));
-      if (mine) addItem("edit", "Edit", () => startEdit(m));
+      if (mine && !m.audio) addItem("edit", "Edit", () => startEdit(m));
       if (mine) {
         addItem("trash", "Hapus", () => showDialog("Hapus pesan ini?", [
           { label: "Hapus untuk semua orang", danger: true, run: () => deleteForEveryone(m) },
@@ -1258,7 +1371,7 @@
 
     function deleteForEveryone(m) {
       safe(update(roomRef(`messages/${m.id}`), {
-        deleted: true, text: null, image: null, iw: null, ih: null, reply: null, reactions: null, editedAt: null
+        deleted: true, text: null, image: null, iw: null, ih: null, audio: null, dur: null, reply: null, reactions: null, editedAt: null
       }));
     }
 
@@ -1301,8 +1414,11 @@
     $("ctxClose").addEventListener("click", () => { cancelContext(); messageInput.focus(); });
 
     function updateSendState() {
-      const ready = messageInput.value.trim().length > 0 || !!pendingImage;
-      sendBtn.classList.toggle("idle", !ready);
+      // Kolom kosong -> tombol jadi mikrofon (rekam VN), ada isi -> tombol kirim.
+      const showSend = messageInput.value.trim().length > 0 || !!pendingImage || !!(ctx && ctx.type === "edit");
+      $("sendIcon").firstElementChild.setAttribute("href", showSend ? "#i-send" : "#i-mic");
+      sendBtn.title = showSend ? "Kirim" : "Rekam suara";
+      sendBtn.setAttribute("aria-label", showSend ? "Kirim pesan" : "Rekam suara");
     }
 
     function autoGrow() {
@@ -1393,7 +1509,8 @@
     messageInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
-        sendMessage();
+        // Enter di kolom kosong tidak boleh memulai rekaman.
+        if (messageInput.value.trim() || pendingImage || (ctx && ctx.type === "edit")) sendMessage();
       }
     });
     messageInput.addEventListener("focus", closeEmoji);
@@ -1416,7 +1533,7 @@
         return;
       }
 
-      if (!text && !pendingImage) return;
+      if (!text && !pendingImage) { startRecording(); return; }
 
       const message = { user: username, text, createdAt: serverNow() };
       if (pendingImage) {
@@ -1461,6 +1578,318 @@
         if (audioCtx.state === "suspended") audioCtx.resume();
       } catch (e) { /* abaikan */ }
     }
+
+    /* ================= Pesan suara (VN) ================= */
+    const MAX_VN_SEC = 90;
+    const MAX_VN_BYTES = 900000;   // panjang data URL
+    let recorder = null;
+    let recStream = null;
+    let recChunks = [];
+    let recStart = 0;
+    let recTick = null;
+    let recSend = false;
+    let recMime = "";
+
+    const fmtDur = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+
+    function pickAudioMime() {
+      if (!window.MediaRecorder) return "";
+      return ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]
+        .find((type) => MediaRecorder.isTypeSupported(type)) || "";
+    }
+
+    function mediaErrorText(error, what) {
+      if (!window.isSecureContext) return `${what} butuh HTTPS atau localhost`;
+      if (error && (error.name === "NotAllowedError" || error.name === "SecurityError")) {
+        return `Izin ${what.toLowerCase()} ditolak. Izinkan lewat pengaturan situs di browser.`;
+      }
+      if (error && error.name === "NotFoundError") return `${what} tidak ditemukan di perangkat ini`;
+      return `${what} tidak bisa dipakai`;
+    }
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function startRecording() {
+      if (recorder || !username) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        toast(window.isSecureContext ? "Browser ini belum support rekam suara" : "Rekam suara butuh HTTPS atau localhost");
+        return;
+      }
+      closeEmoji();
+
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (error) {
+        toast(mediaErrorText(error, "Mikrofon"));
+        return;
+      }
+      if (recorder) { stream.getTracks().forEach((t) => t.stop()); return; }
+
+      recMime = pickAudioMime();
+      let rec;
+      try {
+        rec = new MediaRecorder(stream, recMime ? { mimeType: recMime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
+      } catch (error) {
+        stream.getTracks().forEach((t) => t.stop());
+        toast("Gagal memulai rekaman");
+        return;
+      }
+
+      recorder = rec;
+      recStream = stream;
+      recChunks = [];
+      recSend = false;
+      rec.ondataavailable = (event) => { if (event.data && event.data.size) recChunks.push(event.data); };
+      rec.onstop = () => finishRecording(rec);
+      rec.start(250);
+
+      recStart = Date.now();
+      stopTyping();
+      chatForm.classList.add("hidden");
+      $("recBar").classList.remove("hidden");
+      $("recTime").textContent = "0:00";
+      recTick = setInterval(() => {
+        const sec = (Date.now() - recStart) / 1000;
+        $("recTime").textContent = fmtDur(sec);
+        if (sec >= MAX_VN_SEC) stopRecording(true);
+      }, 200);
+    }
+
+    function stopRecording(send) {
+      if (!recorder || recorder.state === "inactive") return;
+      recSend = send;
+      recorder.stop();
+    }
+
+    function cancelRecording() { stopRecording(false); }
+
+    async function finishRecording(rec) {
+      clearInterval(recTick);
+      const seconds = (Date.now() - recStart) / 1000;
+      const shouldSend = recSend;
+      const chunks = recChunks;
+      if (recStream) recStream.getTracks().forEach((t) => t.stop());
+      recStream = null;
+      recorder = null;
+      recChunks = [];
+      $("recBar").classList.add("hidden");
+      chatForm.classList.remove("hidden");
+      if (!shouldSend) return;
+
+      if (seconds < 1) { toast("Pesan suara terlalu pendek"); return; }
+      try {
+        const blob = new Blob(chunks, { type: rec.mimeType || recMime || "audio/webm" });
+        const data = await blobToDataURL(blob);
+        if (data.length > MAX_VN_BYTES) { toast("Pesan suara terlalu besar, coba lebih pendek"); return; }
+        sendVoice(data, Math.round(seconds * 10) / 10);
+      } catch (error) {
+        toast("Gagal memproses pesan suara");
+      }
+    }
+
+    function sendVoice(data, dur) {
+      const message = { user: username, text: "", createdAt: serverNow(), audio: data, dur };
+      if (ctx && ctx.type === "reply") {
+        message.reply = { id: ctx.msg.id, user: ctx.msg.user, text: snippetOf(ctx.msg), image: !!ctx.msg.image };
+        ctx = null;
+        renderContext();
+      }
+      stickNext = true;
+      push(messagesRef, message).catch((error) => toast(`Gagal kirim pesan suara: ${error.message}`));
+    }
+
+    $("recCancel").addEventListener("click", cancelRecording);
+    $("recSend").addEventListener("click", () => stopRecording(true));
+
+    /* Player VN di dalam bubble */
+    const players = new Map();    // id pesan -> { audio }
+    let activeVoiceId = null;
+    let voiceRate = 1;
+    const rateLabel = () => `${voiceRate}×`;
+
+    function buildVoice(m) {
+      const wrap = el("div", "voice");
+
+      const play = el("button", "voice-play");
+      play.type = "button";
+      play.dataset.voice = "play";
+      play.setAttribute("aria-label", "Putar pesan suara");
+      play.appendChild(icon("play"));
+
+      const track = el("div", "voice-track");
+      track.dataset.voice = "seek";
+      track.append(el("div", "voice-fill"), el("div", "voice-knob"));
+
+      const speed = el("button", "voice-speed", rateLabel());
+      speed.type = "button";
+      speed.dataset.voice = "speed";
+      speed.setAttribute("aria-label", "Ubah kecepatan putar");
+
+      const meta = el("div", "voice-meta");
+      meta.append(el("span", "voice-time", fmtDur(Math.round(m.dur || 0))), speed);
+
+      const main = el("div", "voice-main");
+      main.append(track, meta);
+      wrap.append(play, main);
+      return wrap;
+    }
+
+    function getPlayer(id) {
+      let player = players.get(id);
+      if (player) return player;
+      const m = findMessage(id);
+      if (!m || !m.audio) return null;
+
+      const audio = new Audio(m.audio);
+      audio.preload = "auto";
+      audio.playbackRate = voiceRate;
+      const repaint = () => paintVoice(id);
+      audio.addEventListener("timeupdate", repaint);
+      audio.addEventListener("play", repaint);
+      audio.addEventListener("pause", repaint);
+      audio.addEventListener("ended", () => { audio.currentTime = 0; repaint(); });
+      player = { audio };
+      players.set(id, player);
+      return player;
+    }
+
+    function paintVoice(id) {
+      const cached = nodeCache.get(id);
+      const player = players.get(id);
+      const m = findMessage(id);
+      if (!cached || !m) return;
+      const fill = cached.node.querySelector(".voice-fill");
+      if (!fill) return;
+
+      const dur = Number(m.dur) || 0;
+      const current = player ? player.audio.currentTime : 0;
+      const playing = !!player && !player.audio.paused;
+      const ratio = dur ? Math.min(1, current / dur) : 0;
+
+      fill.style.width = `${ratio * 100}%`;
+      cached.node.querySelector(".voice-knob").style.left = `${ratio * 100}%`;
+      cached.node.querySelector(".voice-time").textContent = playing || current > 0 ? fmtDur(current) : fmtDur(Math.round(dur));
+      cached.node.querySelector(".voice-play use").setAttribute("href", playing ? "#i-pause" : "#i-play");
+      cached.node.querySelector(".voice-speed").textContent = rateLabel();
+    }
+
+    function toggleVoice(id) {
+      const player = getPlayer(id);
+      if (!player) return;
+      if (!player.audio.paused) { player.audio.pause(); return; }
+
+      if (activeVoiceId && activeVoiceId !== id) {
+        const other = players.get(activeVoiceId);
+        if (other) other.audio.pause();
+      }
+      activeVoiceId = id;
+      player.audio.playbackRate = voiceRate;
+      player.audio.play().catch(() => toast("Gagal memutar pesan suara"));
+    }
+
+    function cycleVoiceRate() {
+      const rates = [1, 1.5, 2];
+      voiceRate = rates[(rates.indexOf(voiceRate) + 1) % rates.length];
+      players.forEach((player, id) => { player.audio.playbackRate = voiceRate; paintVoice(id); });
+      messagesEl.querySelectorAll(".voice-speed").forEach((btn) => { btn.textContent = rateLabel(); });
+    }
+
+    function handleVoiceClick(id, target, event) {
+      const kind = target.dataset.voice;
+      if (kind === "play") { toggleVoice(id); return; }
+      if (kind === "speed") { cycleVoiceRate(); return; }
+      if (kind === "seek") {
+        const m = findMessage(id);
+        const player = getPlayer(id);
+        if (!m || !player) return;
+        const rect = target.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+        try { player.audio.currentTime = ratio * (Number(m.dur) || 0); } catch (e) { /* belum siap */ }
+        paintVoice(id);
+      }
+    }
+
+    /* ================= Kamera ================= */
+    const camEl = $("camera");
+    const camVideo = $("camVideo");
+    let camStream = null;
+    let camFacing = matchMedia("(pointer: coarse)").matches ? "environment" : "user";
+
+    async function openCamera() {
+      if (ctx && ctx.type === "edit") { toast("Selesaikan edit dulu"); return; }
+      // Tanpa getUserMedia (mis. bukan HTTPS): pakai kamera bawaan lewat <input capture>.
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("cameraInput").click(); return; }
+      closeEmoji();
+      camEl.classList.remove("hidden");
+      await startCamStream();
+    }
+
+    async function startCamStream() {
+      stopCamStream();
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 1280 } },
+          audio: false
+        });
+      } catch (error) {
+        closeCamera();
+        toast(mediaErrorText(error, "Kamera"));
+        return;
+      }
+      if (camEl.classList.contains("hidden")) { stopCamStream(); return; }
+
+      camVideo.srcObject = camStream;
+      const settings = camStream.getVideoTracks()[0].getSettings ? camStream.getVideoTracks()[0].getSettings() : {};
+      camEl.classList.toggle("mirror", (settings.facingMode || camFacing) === "user");
+      try { await camVideo.play(); } catch (e) { /* autoplay diblokir, tetap tampil */ }
+    }
+
+    function stopCamStream() {
+      if (camStream) camStream.getTracks().forEach((t) => t.stop());
+      camStream = null;
+      camVideo.srcObject = null;
+    }
+
+    function closeCamera() {
+      camEl.classList.add("hidden");
+      stopCamStream();
+    }
+
+    function captureCamera() {
+      if (!camVideo.videoWidth) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = camVideo.videoWidth;
+      canvas.height = camVideo.videoHeight;
+      canvas.getContext("2d").drawImage(camVideo, 0, 0);
+      canvas.toBlob((blob) => {
+        closeCamera();
+        if (blob) attachImage(new File([blob], "kamera.jpg", { type: "image/jpeg" }));
+      }, "image/jpeg", 0.92);
+    }
+
+    $("cameraBtn").addEventListener("click", openCamera);
+    $("camClose").addEventListener("click", closeCamera);
+    $("camShot").addEventListener("click", captureCamera);
+    $("camFlip").addEventListener("click", () => {
+      camFacing = camFacing === "user" ? "environment" : "user";
+      startCamStream();
+    });
+    $("cameraInput").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (file) attachImage(file);
+      event.target.value = "";
+    });
 
     /* ================= Emoji ================= */
     const emojiGroups = [
@@ -1591,6 +2020,8 @@
       dropdown.classList.add("hidden");
       $("dialog").classList.add("hidden");
       $("lightbox").classList.add("hidden");
+      closeCamera();
+      if (recorder) { cancelRecording(); return; }
       if (ctx) cancelContext();
     });
 
@@ -1607,6 +2038,8 @@
     });
 
     function showLogin() {
+      cancelRecording();
+      closeCamera();
       stopTyping();
       loginScreen.classList.remove("hidden");
       chatHeader.classList.add("hidden");
@@ -1632,7 +2065,7 @@
       messageInput.focus();
     }
 
-    window.addEventListener("pagehide", stopTyping);
+    window.addEventListener("pagehide", () => { stopTyping(); cancelRecording(); closeCamera(); });
 
     if (username) showChat(); else showLogin();
   </script>

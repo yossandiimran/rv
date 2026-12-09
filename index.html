@@ -446,6 +446,7 @@
 
     .form-error { padding: 9px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.4; text-align: left; color: var(--danger); background: rgba(234, 0, 56, .1); }
     .link-btn { padding: 6px 10px; font-weight: 600; color: var(--green); }
+    .auth-debug { margin-top: -6px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
     .danger-link { color: var(--danger); }
     .profile-body { flex: 1; overflow-y: auto; width: min(100%, 420px); margin: 0 auto; padding: 26px 20px 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .profile-body .field, .profile-body .primary-btn { width: 100%; }
@@ -610,6 +611,7 @@
           <button id="authSubmit" class="primary-btn" type="submit">Masuk</button>
         </form>
         <button id="authSwitch" class="link-btn" type="button">Belum punya akun? Daftar</button>
+        <button id="authDebug" class="link-btn auth-debug" type="button">Info masalah login</button>
       </div>
     </section>
 
@@ -814,8 +816,12 @@
       update
     } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
     import {
+      browserLocalPersistence,
+      browserSessionPersistence,
       createUserWithEmailAndPassword,
       getAuth,
+      indexedDBLocalPersistence,
+      initializeAuth,
       onAuthStateChanged,
       signInWithEmailAndPassword,
       signOut
@@ -824,7 +830,7 @@
     /* ================= Konfigurasi ================= */
     const THEME_KEY = "simple-chat-theme";
     const SOUND_KEY = "simple-chat-sound";
-    const APP_VERSION = "2026.12.09.2";               // naikkan tiap rilis supaya "Periksa pembaruan" mendeteksinya
+    const APP_VERSION = "2026.12.09.3";               // naikkan tiap rilis supaya "Periksa pembaruan" mendeteksinya
     const EMAIL_DOMAIN = "rv-chat.app";               // username -> username@rv-chat.app (tidak pernah dikirimi email)
     const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
     const ROOM_SLUG_RE = /^[a-z0-9_-]{2,40}$/;
@@ -850,7 +856,27 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const auth = getAuth(app);
+    // Login disimpan di localStorage lebih dulu: IndexedDB (bawaan Firebase) sering bermasalah di iPhone yang dipasang di layar utama
+    // dan bisa membuat login hilang sendiri. Tanpa popup/redirect resolver karena kita hanya pakai email+password.
+    let auth;
+    try {
+      auth = initializeAuth(app, { persistence: [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence] });
+    } catch (error) {
+      auth = getAuth(app);
+    }
+
+    // Catatan singkat kejadian login (disimpan di perangkat) untuk mencari penyebab kalau sesi hilang sendiri.
+    const AUTH_LOG_KEY = "simple-chat-authlog";
+    function authLog(event) {
+      try {
+        const list = JSON.parse(localStorage.getItem(AUTH_LOG_KEY) || "[]");
+        list.push(`${new Date().toTimeString().slice(0, 8)} ${event}`);
+        localStorage.setItem(AUTH_LOG_KEY, JSON.stringify(list.slice(-40)));
+      } catch (error) { /* penyimpanan tidak tersedia */ }
+    }
+    window.addEventListener("error", (event) => authLog(`error: ${String(event.message).slice(0, 90)}`));
+    window.addEventListener("unhandledrejection", (event) => authLog(`reject: ${String((event.reason && (event.reason.code || event.reason.message)) || event.reason).slice(0, 90)}`));
+    authLog(`buka v${typeof APP_VERSION === "string" ? APP_VERSION : "?"} standalone=${!!navigator.standalone || matchMedia("(display-mode: standalone)").matches}`);
     // Semua data chat ada di rooms/{id}/..., id room diambil dari room yang sedang dibuka.
     const roomRef = (path) => ref(db, `rooms/${currentRoom.id}/${path}`);
     const messagesRef = () => roomRef("messages");
@@ -938,6 +964,7 @@
 
     function onDbError(error) {
       console.error(error);
+      authLog(`db: ${String((error && (error.code || error.message)) || error).slice(0, 80)}`);
       const text = String((error && (error.code || error.message)) || "");
       toast(/permission/i.test(text) ? "Akses ditolak oleh Database Rules." : `Firebase: ${text}`);
     }
@@ -2450,6 +2477,21 @@
       return (error && error.message) || "Terjadi kesalahan.";
     }
 
+    function showAuthInfo() {
+      let lines = [];
+      try { lines = JSON.parse(localStorage.getItem(AUTH_LOG_KEY) || "[]"); } catch (error) { /* abaikan */ }
+      const standalone = !!navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+      const head = [
+        `Versi ${APP_VERSION} | layar utama: ${standalone ? "ya" : "tidak"} | user saat ini: ${auth.currentUser ? "ada" : "kosong"}`,
+        `localStorage: ${(() => { try { localStorage.setItem("t", "1"); localStorage.removeItem("t"); return "ok"; } catch (e) { return "diblokir"; } })()} | IndexedDB: ${"indexedDB" in window ? "ada" : "tidak ada"} | cookie: ${navigator.cookieEnabled ? "ya" : "tidak"}`,
+        ""
+      ];
+      showDialog(head.concat(lines.length ? lines.slice(-22) : ["(belum ada catatan)"]).join("\n"), [
+        { label: "Muat ulang & bersihkan cache", run: applyUpdate },
+        { label: "Hapus catatan", run: () => { try { localStorage.removeItem(AUTH_LOG_KEY); } catch (error) { /* abaikan */ } } }
+      ], null, "Tutup");
+    }
+    $("authDebug").addEventListener("click", showAuthInfo);
     $("authSwitch").addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
 
     $("authForm").addEventListener("submit", async (event) => {
@@ -2475,12 +2517,14 @@
           await set(ref(db, `users/${cred.user.uid}`), { username, displayName, createdAt: serverTimestamp() });
         } else {
           await signInWithEmailAndPassword(auth, `${username}@${EMAIL_DOMAIN}`, password);
+          authLog("masuk berhasil");
         }
         $("authPass").value = "";
       } catch (error) {
+        authLog(`${authMode === "register" ? "daftar" : "masuk"} gagal: ${error && error.code}`);
         showAuthError(errorText(error));
         // Akun sudah terbuat tapi profil gagal ditulis: keluar dulu, profil dilengkapi otomatis saat masuk berikutnya.
-        if (created) signOut(auth);
+        if (created) doSignOut("profil gagal dibuat saat daftar");
       } finally {
         registering = false;
         pendingDisplayName = "";
@@ -2489,9 +2533,22 @@
     });
 
     /* ================= Sesi ================= */
+    let loggingOut = false;
     onAuthStateChanged(auth, (user) => {
-      if (user) startSession(user); else endSession();
+      authLog(user ? `status: masuk (${user.uid.slice(0, 6)})` : `status: keluar (currentUser ${auth.currentUser ? "masih ada" : "kosong"}${loggingOut ? ", logout manual" : ""})`);
+      if (user) { startSession(user); return; }
+      if (auth.currentUser) return;                    // sinyal "tidak ada user" palsu: user sebenarnya masih ada
+      if (me && !loggingOut) authLog("SESI HILANG tanpa logout manual");
+      loggingOut = false;
+      endSession();
     });
+
+    // Semua keluar akun lewat sini supaya alasannya tercatat.
+    function doSignOut(reason) {
+      authLog(`signOut: ${reason}`);
+      loggingOut = true;
+      return signOut(auth);
+    }
 
     function endSession() {
       teardownSession();
@@ -2524,6 +2581,7 @@
       const tryBoot = () => {
         if (booted || !me || !ready.users || !ready.rooms || !ready.mine) return;
         booted = true;
+        authLog("beranda siap");
         route();
         startPresence();
         syncPushRegistration();
@@ -3339,7 +3397,7 @@
       if (!reg || !reg.getNotifications) return;
       try { (await reg.getNotifications({ tag: `room-${currentRoom.id}` })).forEach((n) => n.close()); } catch (error) { /* abaikan */ }
     }
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) clearRoomNotifications(); });
+    document.addEventListener("visibilitychange", () => { authLog(document.hidden ? "aplikasi ke latar belakang" : "aplikasi kembali ke layar"); if (!document.hidden) clearRoomNotifications(); });
 
     function toggleMute() {
       if (!currentRoom || !me) return;
@@ -3405,7 +3463,7 @@
     async function logout() {
       try { await removePushRegistration(); } catch (error) { /* abaikan */ }
       stopPresence();
-      signOut(auth);
+      doSignOut("tombol Keluar");
     }
 
     function notifyLabel() {

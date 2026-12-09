@@ -1,7 +1,7 @@
 /* Service worker RV Chat: cache cangkang aplikasi + notifikasi push.
    Hanya menangani file aplikasi ini; halaman lain di folder yang sama (games, dll) tidak disentuh. */
 
-const VERSION = "rv-chat-v1";
+const VERSION = "rv-chat-v2";
 const LIB_CACHE = "rv-chat-firebase-sdk";
 const SCOPE_PATH = new URL(self.registration.scope).pathname;           // mis. /rv/
 const SHELL = ["", "index.html", "lock-zoom.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
@@ -26,6 +26,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
+  if (request.cache === "no-store") return;   // pemeriksaan versi / muat paksa: langsung ke jaringan
   const url = new URL(request.url);
 
   // SDK Firebase dari CDN: URL-nya berversi, jadi aman disimpan permanen (aplikasi tetap bisa dibuka tanpa internet).
@@ -47,7 +48,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     if (url.pathname !== SCOPE_PATH && url.pathname !== SCOPE_PATH + "index.html") return;
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();

@@ -178,7 +178,7 @@
     .round-btn:hover, .round-btn:focus-visible { background: rgba(134, 150, 160, .2); outline: none; }
 
     .dropdown {
-      position: absolute; right: 12px; top: 54px; min-width: 230px;
+      position: absolute; right: 12px; top: calc(54px + var(--safe-top)); min-width: 230px;
       padding: 8px 0; border-radius: 12px; background: var(--panel-2);
       box-shadow: var(--shadow); border: 1px solid var(--line);
     }
@@ -408,7 +408,7 @@
 
     .overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(11, 20, 26, .55); }
     .dialog { width: min(100%, 340px); padding: 22px 22px 14px; border-radius: 14px; background: var(--panel-2); box-shadow: var(--shadow); }
-    .dialog p { margin: 0 0 16px; line-height: 1.45; }
+    .dialog p { margin: 0 0 16px; line-height: 1.45; white-space: pre-line; }
     .dialog-actions { display: flex; flex-direction: column; gap: 2px; }
     .dlg-btn { padding: 11px 8px; border-radius: 8px; text-align: right; font-weight: 600; color: var(--green); }
     .dlg-btn:hover { background: rgba(134, 150, 160, .16); }
@@ -433,7 +433,7 @@
     .spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid rgba(134, 150, 160, .3); border-top-color: var(--green); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--panel-2); }
+    .screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--panel-2); }
     .room-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--safe-bottom); }
     .list-title { padding: 14px 18px 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--green); }
     .room-row { display: flex; align-items: center; gap: 14px; padding: 10px 16px; cursor: pointer; border-bottom: 1px solid var(--line); transition: background .12s; }
@@ -488,6 +488,23 @@
     .attach-menu { position: absolute; left: 8px; bottom: calc(100% + 4px); z-index: 20; min-width: 210px; padding: 6px 0; border-radius: 12px; background: var(--panel-2); box-shadow: var(--shadow); border: 1px solid var(--line); }
     .kb-open .composer, .kb-open .rec-bar { padding-bottom: 10px; }
 
+    .avatar-wrap { position: relative; flex: 0 0 auto; display: flex; }
+    .online-dot { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; border-radius: 50%; background: #25d366; border: 2.5px solid var(--panel-2); }
+    .sheet-status { margin: 0; font-size: 13.5px; color: var(--muted); min-height: 1em; }
+    .sheet-status.online { color: var(--green); font-weight: 600; }
+    .app-version { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .new-chat-fab { position: absolute; right: calc(18px + var(--safe-right)); bottom: calc(20px + var(--safe-bottom)); width: 58px; height: 58px; border-radius: 18px; display: none; place-items: center; color: #fff; background: var(--green); box-shadow: 0 4px 14px rgba(11, 20, 26, .35); z-index: 5; transition: transform .1s, background .15s; }
+    .new-chat-fab:active { transform: scale(.94); background: var(--green-dark); }
+    .in-banner { position: fixed; top: calc(8px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 95; width: min(calc(100vw - 16px), 420px); display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 14px; cursor: pointer; background: var(--panel-2); color: var(--text); box-shadow: var(--shadow); border: 1px solid var(--line); animation: banner-in .22s ease; }
+    .in-banner strong { font-size: 14px; }
+    .in-banner span { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @keyframes banner-in { from { opacity: 0; transform: translate(-50%, -12px); } }
+    @media (hover: none) {
+      .room-row:active { background: rgba(134, 150, 160, .24); }
+      .menu-item:active, .dlg-btn:active, .emoji-btn:active { background: rgba(134, 150, 160, .24); }
+      .round-btn:active { background: rgba(134, 150, 160, .28); }
+    }
+
     /* ---------- Mode embed (?embed=1): layar penuh, dipakai di dalam games/index.html ---------- */
     :root.embed { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .embed body { padding: 0; background: var(--panel); }
@@ -526,6 +543,13 @@
       .composer { gap: 2px; padding-left: calc(8px + var(--safe-left)); padding-right: calc(8px + var(--safe-right)); }
       .composer .round-btn { width: 40px; }
       .composer .message-input { margin: 0 4px; }
+      #addBtn { display: none; }
+      .new-chat-fab { display: grid; }
+      .room-list { padding-bottom: calc(96px + var(--safe-bottom)); }
+      .bubble { font-size: 15.5px; }
+      .emoji-panel { left: 0; right: 0; width: auto; border-radius: 14px 14px 0 0; }
+      .attach-menu { left: 6px; }
+      .install-banner { margin: 10px 10px 4px; }
       #dialog { place-items: end center; padding-bottom: calc(12px + var(--safe-bottom)); }
       #dialog .dialog { width: 100%; border-radius: 18px; }
       .toast { bottom: calc(88px + var(--safe-bottom)); }
@@ -564,6 +588,7 @@
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
       <symbol id="i-arrow-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
       <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
     </defs>
   </svg>
 
@@ -604,16 +629,22 @@
         <div id="homeMenu" class="dropdown hidden" role="menu">
           <button id="homeProfileBtn" class="menu-item" type="button" role="menuitem"><svg class="ic"><use href="#i-person"/></svg><span>Profil saya</span></button>
           <button id="homeNotifyBtn" class="menu-item" type="button" role="menuitem"><svg class="ic"><use href="#i-bell"/></svg><span>Notifikasi</span></button>
+          <button id="homeUpdateBtn" class="menu-item" type="button" role="menuitem"><svg class="ic"><use href="#i-refresh"/></svg><span>Periksa pembaruan</span></button>
           <button id="homeThemeBtn" class="menu-item" type="button" role="menuitem"><svg id="homeThemeIcon" class="ic"><use href="#i-moon"/></svg><span id="homeThemeLabel">Mode gelap</span></button>
           <button id="logoutBtn" class="menu-item danger" type="button" role="menuitem"><svg class="ic"><use href="#i-switch"/></svg><span>Keluar</span></button>
         </div>
       </header>
+      <div id="updateBanner" class="install-banner hidden">
+        <div id="updateText" class="install-text"></div>
+        <button id="updateNowBtn" class="link-btn" type="button">Perbarui</button>
+      </div>
       <div id="installBanner" class="install-banner hidden">
         <div id="installText" class="install-text"></div>
         <button id="installBtn" class="link-btn hidden" type="button">Pasang</button>
         <button id="installClose" class="round-btn" type="button" aria-label="Tutup"><svg class="ic"><use href="#i-close"/></svg></button>
       </div>
       <div id="roomList" class="room-list"></div>
+      <button id="newChatFab" class="new-chat-fab" type="button" aria-label="Chat baru"><svg class="ic"><use href="#i-chat"/></svg></button>
     </section>
 
     <section id="profileScreen" class="screen hidden">
@@ -636,6 +667,8 @@
         <input id="profileUser" class="field" disabled>
         <div id="profileError" class="form-error hidden" role="alert"></div>
         <button id="profileSave" class="primary-btn" type="button">Simpan</button>
+        <button id="profileUpdate" class="link-btn" type="button">Periksa pembaruan</button>
+        <p id="appVersion" class="app-version"></p>
         <button id="profileLogout" class="link-btn danger-link" type="button">Keluar dari akun</button>
       </div>
     </section>
@@ -747,6 +780,7 @@
       <div id="sheetAvatar"></div>
       <h2 id="sheetName"></h2>
       <p id="sheetUser" class="sheet-sub"></p>
+      <p id="sheetStatus" class="sheet-status"></p>
       <p id="sheetMeta" class="sheet-meta"></p>
       <button id="sheetAction" class="primary-btn hidden" type="button"></button>
     </div>
@@ -760,6 +794,7 @@
       <button id="camFlip" class="cam-btn" type="button" aria-label="Ganti kamera"><svg class="ic"><use href="#i-flip"/></svg></button>
     </div>
   </div>
+  <div id="inBanner" class="in-banner hidden" role="status"><strong id="inBannerTitle"></strong><span id="inBannerBody"></span></div>
   <div id="toast" class="toast hidden" role="status"></div>
 
   <script type="module">
@@ -789,6 +824,7 @@
     /* ================= Konfigurasi ================= */
     const THEME_KEY = "simple-chat-theme";
     const SOUND_KEY = "simple-chat-sound";
+    const APP_VERSION = "2026.12.09.2";               // naikkan tiap rilis supaya "Periksa pembaruan" mendeteksinya
     const EMAIL_DOMAIN = "rv-chat.app";               // username -> username@rv-chat.app (tidak pernah dikirimi email)
     const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
     const ROOM_SLUG_RE = /^[a-z0-9_-]{2,40}$/;
@@ -1149,34 +1185,52 @@
     document.addEventListener("visibilitychange", syncBottomState);
     window.addEventListener("focus", syncBottomState);
 
-    /* ================= Presence & mengetik ================= */
+    /* ================= Presence (online) & mengetik ================= */
+    // Online = aplikasi sedang terbuka di layar, mirip WhatsApp. Berlaku untuk akun (bukan per room),
+    // jadi status terlihat di daftar room, header chat, dan kartu profil.
+    const isOnline = (uid) => !!presenceMap[uid] && Object.keys(presenceMap[uid]).length > 0;
+    const lastSeenOf = (uid) => Number(lastSeenMap[uid]) || 0;
+
     function startPresence() {
       stopPresence();
-      const key = me.uid;
-      const connId = Math.random().toString(36).slice(2, 10);
-      const presenceRef = roomRef(`presence/${key}/${connId}`);
-      const typingRef = roomRef(`typing/${key}`);
-      const lastSeenRef = roomRef(`lastSeen/${key}`);
+      if (!me) return;
+      const connRef = ref(db, `presence/${me.uid}/${Math.random().toString(36).slice(2, 10)}`);
+      const lastRef = ref(db, `lastSeen/${me.uid}`);
+      let connected = false;
 
-      const unsubscribe = onValue(ref(db, ".info/connected"), (snap) => {
-        if (snap.val() !== true) return;
-        safe(onDisconnect(presenceRef).remove());
-        safe(onDisconnect(typingRef).remove());
-        safe(onDisconnect(lastSeenRef).set(serverTimestamp()));
-        safe(set(presenceRef, true));
-      });
+      const goOnline = () => {
+        if (!connected || document.hidden) return;
+        safe(onDisconnect(connRef).remove());
+        safe(onDisconnect(lastRef).set(serverTimestamp()));
+        safe(set(connRef, true));
+      };
+      const goOffline = () => {
+        safe(remove(connRef));
+        safe(set(lastRef, serverTimestamp()));
+      };
+      const onVisibility = () => { if (document.hidden) goOffline(); else goOnline(); };
+
+      const unsubscribe = onValue(ref(db, ".info/connected"), (snap) => { connected = snap.val() === true; goOnline(); });
+      document.addEventListener("visibilitychange", onVisibility);
+      window.addEventListener("pagehide", goOffline);
 
       presenceCleanup = () => {
         unsubscribe();
-        safe(remove(presenceRef));
-        safe(remove(typingRef));
-        safe(set(lastSeenRef, serverTimestamp()));
+        document.removeEventListener("visibilitychange", onVisibility);
+        window.removeEventListener("pagehide", goOffline);
+        goOffline();
       };
     }
 
     function stopPresence() {
       if (presenceCleanup) presenceCleanup();
       presenceCleanup = null;
+    }
+
+    function refreshPresenceViews() {
+      updateSubtitle();
+      updateHomeStatus();
+      refreshSheetStatus();
     }
 
     let typingTimer = null;
@@ -1188,6 +1242,7 @@
       if (now - lastTypingSent > 2500) {
         lastTypingSent = now;
         safe(set(roomRef(`typing/${me.uid}`), serverNow()));
+        safe(onDisconnect(roomRef(`typing/${me.uid}`)).remove());
       }
       clearTimeout(typingTimer);
       typingTimer = setTimeout(stopTyping, 4000);
@@ -1217,21 +1272,17 @@
         return;
       }
 
-      const online = Object.keys(presenceMap).filter((uid) => uid !== me.uid && presenceMap[uid]).map((uid) => nameOf(uid));
-      if (online.length) {
-        subtitleEl.textContent = personal
-          ? "online"
-          : (online.length <= 3 ? `${online.join(", ")} online` : `${online.length} orang online`);
+      if (personal) {
+        const other = currentRoom.otherUid;
+        const last = lastSeenOf(other);
+        subtitleEl.textContent = isOnline(other) ? "online" : (last ? `terakhir dilihat ${lastSeenLabel(last)}` : `@${currentRoom.otherName}`);
         return;
       }
 
-      const lastSeen = Object.entries(lastSeenMap)
-        .filter(([uid]) => uid !== me.uid)
-        .map(([, ts]) => Number(ts) || 0)
-        .reduce((max, ts) => Math.max(max, ts), 0);
-      subtitleEl.textContent = lastSeen
-        ? `terakhir dilihat ${lastSeenLabel(lastSeen)}`
-        : (personal ? `@${currentRoom.otherName}` : "Belum ada yang online");
+      const online = Object.keys(presenceMap).filter((uid) => uid !== me.uid && isOnline(uid)).map((uid) => nameOf(uid));
+      subtitleEl.textContent = !online.length
+        ? "Tidak ada yang online"
+        : (online.length <= 3 ? `${online.join(", ")} online` : `${online.length} orang online`);
     }
 
     /* ================= Render pesan ================= */
@@ -2451,7 +2502,10 @@
       leaveRoom();
       sessionUnsubs.forEach((fn) => fn());
       sessionUnsubs = [];
+      stopPresence();
       clearWatchers();
+      presenceMap = {};
+      lastSeenMap = {};
       me = null;
       usersMap = {};
       roomListMap = {};
@@ -2471,7 +2525,9 @@
         if (booted || !me || !ready.users || !ready.rooms || !ready.mine) return;
         booted = true;
         route();
+        startPresence();
         syncPushRegistration();
+        setTimeout(() => checkForUpdate(false), 4000);
       };
       const failed = (key) => (error) => { ready[key] = true; onDbError(error); tryBoot(); };
 
@@ -2500,7 +2556,10 @@
           tryBoot();
         }, failed("mine")),
 
-        onValue(ref(db, `mutes/${user.uid}`), (snap) => { mutedRooms = snap.val() || {}; }, () => {})
+        onValue(ref(db, `mutes/${user.uid}`), (snap) => { mutedRooms = snap.val() || {}; }, () => {}),
+
+        onValue(ref(db, "presence"), (snap) => { presenceMap = snap.val() || {}; refreshPresenceViews(); }, () => {}),
+        onValue(ref(db, "lastSeen"), (snap) => { lastSeenMap = snap.val() || {}; refreshPresenceViews(); }, () => {})
       );
     }
 
@@ -2552,15 +2611,30 @@
       return location.pathname + (query ? `?${query}` : "");
     }
 
+    // Di dalam iframe (arcade) riwayat peramban milik halaman induk, jadi tidak boleh disentuh.
+    const useHistory = !EMBED;
+    let ignorePops = 0;
+    let seeded = false;
+
+    const cameFromHome = () => !!(history.state && history.state.from === "home");
+    function replaceUrl(roomId) {
+      if (useHistory) history.replaceState(history.state || { app: true }, "", urlFor(roomId));
+    }
+
     function navigateToRoom(room) {
-      history.pushState({ room: room.id }, "", urlFor(room.id));
+      if (useHistory) history.pushState({ app: true, from: "home", room: room.id }, "", urlFor(room.id));
       enterRoom(room);
     }
 
-    function goHome() {
-      history.pushState({}, "", urlFor(null));
+    // Tombol kembali di aplikasi = kembali satu langkah di riwayat (sama dengan tombol/gestur kembali sistem),
+    // jadi riwayat tidak menumpuk dan tidak berputar.
+    function goBack() {
+      if (useHistory && cameFromHome()) { history.back(); return; }
+      replaceUrl(null);
       showHome();
     }
+
+    function goHome() { goBack(); }
 
     function showHome() {
       leaveRoom();
@@ -2584,36 +2658,87 @@
       return { missing: id };
     }
 
+    // Samakan layar dengan alamat/riwayat saat ini. Aman dipanggil berulang (tidak membuka ulang room yang sama).
     function route() {
       if (!me) return;
+      const state = history.state || {};
       const roomParam = new URLSearchParams(location.search).get("room");
-      if (!roomParam) { showHome(); return; }
+
+      if (state.view === "profile") {
+        if (currentScreen !== "profile") openProfileScreen();
+        return;
+      }
+
+      if (!roomParam) {
+        seeded = true;
+        if (currentScreen !== "home") showHome();
+        return;
+      }
 
       const result = resolveRoom(roomParam);
       if (result.room) {
-        if (result.room.id !== roomParam) history.replaceState({}, "", urlFor(result.room.id));
+        if (useHistory && !seeded && !state.app) {
+          // Dibuka langsung lewat tautan/notifikasi: sisipkan beranda di bawahnya supaya "kembali" tidak keluar dari aplikasi.
+          history.replaceState({ app: true }, "", urlFor(null));
+          history.pushState({ app: true, from: "home", room: result.room.id }, "", urlFor(result.room.id));
+        } else if (result.room.id !== roomParam) {
+          replaceUrl(result.room.id);
+        }
+        seeded = true;
+
+        if (currentRoom && currentRoom.id === result.room.id) {
+          if (currentScreen !== "chat") { showScreen("chat"); stickNext = true; renderMessages(); }
+          return;
+        }
         enterRoom(result.room);
         return;
       }
 
+      seeded = true;
       lockToRoom = false;
       showHome();
       if (result.reason) {
         toast(result.reason);
-        history.replaceState({}, "", urlFor(null));
+        replaceUrl(null);
         return;
       }
       if (!ROOM_SLUG_RE.test(result.missing)) {
         toast("Room tidak ditemukan");
-        history.replaceState({}, "", urlFor(null));
+        replaceUrl(null);
         return;
       }
       showDialog(`Room "${result.missing}" belum ada. Buat room ini?`, [
         { label: "Buat room", run: () => createGroup(result.missing).then((problem) => { if (problem) toast(problem); }).catch((error) => toast(errorText(error))) }
-      ], () => history.replaceState({}, "", urlFor(null)));
+      ], () => replaceUrl(null));
     }
 
-    window.addEventListener("popstate", () => { if (me && booted) route(); });
+    function anyOverlayOpen() {
+      if (popover) return true;
+      return ["dialog", "formDialog", "userSheet", "lightbox", "camera", "dropdown", "homeMenu", "emojiPanel", "attachMenu"]
+        .some((id) => !$(id).classList.contains("hidden"));
+    }
+
+    function closeOverlays() {
+      closeMenu();
+      closeEmoji();
+      closeAttachMenu();
+      closeCamera();
+      closeSheet();
+      for (const id of ["dialog", "formDialog", "lightbox", "dropdown", "homeMenu"]) $(id).classList.add("hidden");
+    }
+
+    window.addEventListener("popstate", () => {
+      if (!me || !booted) return;
+      if (ignorePops > 0) { ignorePops--; return; }
+      // Dialog/menu/kartu terbuka: tombol kembali hanya menutupnya, layar tidak berpindah.
+      if (useHistory && anyOverlayOpen()) {
+        closeOverlays();
+        ignorePops++;
+        history.go(1);
+        return;
+      }
+      route();
+    });
 
     /* ================= Daftar room ================= */
     /* Pantau pesan terakhir (roomMeta) dan status mengetik tiap room yang tampil di daftar. */
@@ -2622,6 +2747,40 @@
     let typingByRoom = {};          // id room -> { uid: timestamp }
     let homeRenderTimer = null;
     const homeRows = new Map();     // id room -> { sub, time, kind, fallback }
+
+    // Pesan baru di room LAIN (bukan yang sedang dibuka): banner di dalam aplikasi, atau notifikasi sistem kalau aplikasi di latar belakang.
+    const metaBaseline = {};   // id room -> waktu pesan terakhir yang sudah terlihat
+
+    function handleMetaNotification(id, meta) {
+      const seen = metaBaseline[id];
+      metaBaseline[id] = meta && meta.at ? Number(meta.at) : 0;
+      if (seen === undefined || !meta || !me) return;              // snapshot pertama hanya jadi patokan
+      if (Number(meta.at) <= seen || meta.uid === me.uid || isMuted(id)) return;
+      if (currentRoom && currentRoom.id === id) return;            // room yang terbuka ditangani langsung
+      if (!notifEnabled()) return;
+
+      const group = !!roomListMap[id];
+      const title = group ? roomListMap[id].name : nameOf(meta.uid);
+      const body = (group ? `${nameOf(meta.uid)}: ` : "") + (meta.text || "Pesan baru");
+
+      if (document.hidden) {
+        if (canShowNotification()) showNotif(title, { body, tag: `room-${id}`, renotify: true, data: { roomId: id } });
+      } else {
+        playPing();
+        showInAppBanner({ title, body, roomId: id });
+      }
+    }
+
+    let bannerTimer = null;
+    function showInAppBanner({ title, body, roomId }) {
+      const node = $("inBanner");
+      $("inBannerTitle").textContent = title;
+      $("inBannerBody").textContent = body;
+      node.dataset.room = roomId;
+      node.classList.remove("hidden");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => node.classList.add("hidden"), 4500);
+    }
 
     function syncRoomWatchers() {
       if (!me) return;
@@ -2632,12 +2791,13 @@
         watchers.delete(id);
         delete metaByRoom[id];
         delete typingByRoom[id];
+        delete metaBaseline[id];
       }
       const quiet = () => {};
       for (const id of wanted) {
         if (watchers.has(id)) continue;
         watchers.set(id, [
-          onValue(ref(db, `roomMeta/${id}/last`), (snap) => { metaByRoom[id] = snap.val() || null; scheduleHomeRender(); }, quiet),
+          onValue(ref(db, `roomMeta/${id}/last`), (snap) => { const meta = snap.val() || null; metaByRoom[id] = meta; handleMetaNotification(id, meta); scheduleHomeRender(); }, quiet),
           onValue(ref(db, `rooms/${id}/typing`), (snap) => { typingByRoom[id] = snap.val() || {}; updateHomeStatus(); }, quiet)
         ]);
       }
@@ -2648,6 +2808,7 @@
       watchers.clear();
       metaByRoom = {};
       typingByRoom = {};
+      for (const key of Object.keys(metaBaseline)) delete metaBaseline[key];
       homeRows.clear();
     }
 
@@ -2708,13 +2869,14 @@
         }
         if (row.sub.textContent !== text) row.sub.textContent = text;
         row.sub.classList.toggle("typing", typing.length > 0);
+        if (row.dot) row.dot.classList.toggle("hidden", !isOnline(row.uid));
         const time = meta && meta.at ? listTime(meta.at) : "";
         if (row.time.textContent !== time) row.time.textContent = time;
       }
     }
     setInterval(updateHomeStatus, 2000);
 
-    function roomRow({ id, kind, avatar, title, fallback, onOpen, onAvatar, action }) {
+    function roomRow({ id, kind, uid, avatar, title, fallback, onOpen, onAvatar, action }) {
       const row = el("div", "room-row");
       row.tabIndex = 0;
       row.setAttribute("role", "button");
@@ -2731,7 +2893,11 @@
         avatar.title = "Lihat profil";
         avatar.addEventListener("click", (event) => { event.stopPropagation(); onAvatar(); });
       }
-      row.append(avatar, body);
+      const lead = el("div", "avatar-wrap");
+      lead.appendChild(avatar);
+      let dot = null;
+      if (uid) { dot = el("span", "online-dot hidden"); lead.appendChild(dot); }
+      row.append(lead, body);
 
       if (action) {
         const btn = el("button", "round-btn row-action");
@@ -2744,7 +2910,7 @@
       }
       row.addEventListener("click", onOpen);
       row.addEventListener("keydown", (event) => { if (event.key === "Enter") onOpen(); });
-      homeRows.set(id, { sub, time, kind, fallback });
+      homeRows.set(id, { sub, time, kind, fallback, dot, uid });
       return row;
     }
 
@@ -2779,6 +2945,7 @@
           nodes.push(roomRow({
             id: p.id,
             kind: "personal",
+            uid: p.uid,
             avatar: avatarNode(p.profile || { username: p.otherName }, 46),
             title: p.profile ? p.profile.displayName : p.otherName,
             fallback: `@${p.otherName}`,
@@ -2909,8 +3076,6 @@
       pendingImage = null;
       unreadCount = 0;
       typingMap = {};
-      presenceMap = {};
-      lastSeenMap = {};
       readsMap = {};
       lastReadSent = 0;
       knownIds.clear();
@@ -2936,12 +3101,9 @@
 
       roomUnsubs.push(
         onValue(roomRef("typing"), (snap) => { typingMap = snap.val() || {}; updateSubtitle(); }, onDbError),
-        onValue(roomRef("presence"), (snap) => { presenceMap = snap.val() || {}; updateSubtitle(); }, onDbError),
-        onValue(roomRef("lastSeen"), (snap) => { lastSeenMap = snap.val() || {}; updateSubtitle(); }, onDbError),
         onValue(roomRef("reads"), (snap) => { readsMap = snap.val() || {}; renderMessages(); }, onDbError)
       );
       subscribeMessages();
-      startPresence();
 
       if (room.type === "personal") {
         // Chat personal muncul di daftar kedua belah pihak.
@@ -2961,7 +3123,6 @@
       stopTyping();
       cancelRecording();
       closeCamera();
-      stopPresence();
       if (unsubMessages) unsubMessages();
       unsubMessages = null;
       roomUnsubs.forEach((fn) => fn());
@@ -3019,12 +3180,19 @@
     });
     $("logoutBtn").addEventListener("click", () => { $("homeMenu").classList.add("hidden"); logout(); });
     $("profileLogout").addEventListener("click", () => logout());
-    $("profileBack").addEventListener("click", showHome);
+    $("profileBack").addEventListener("click", goBack);
 
     let profilePhoto;   // undefined = tidak berubah, "" = hapus foto, string = foto baru
 
     function openProfile() {
       if (!me) return;
+      if (useHistory) history.pushState({ app: true, from: "home", view: "profile" }, "", location.href);
+      openProfileScreen();
+    }
+
+    function openProfileScreen() {
+      if (!me) return;
+      $("appVersion").textContent = `RV Chat versi ${APP_VERSION}`;
       $("profileName").value = me.displayName || "";
       $("profileUser").value = `@${me.username}`;
       profilePhoto = undefined;
@@ -3097,7 +3265,7 @@
       try {
         await update(ref(db, `users/${me.uid}`), updates);
         toast("Profil disimpan");
-        showHome();
+        goBack();
       } catch (error) {
         showProfileError(errorText(error));
       } finally {
@@ -3118,7 +3286,7 @@
     document.documentElement.classList.toggle("standalone", IS_STANDALONE);
 
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-      window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+      window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}); });
       navigator.serviceWorker.addEventListener("message", (event) => {
         if (event.data && event.data.type === "open-room") openRoomFromPush(event.data.roomId);
       });
@@ -3236,6 +3404,7 @@
 
     async function logout() {
       try { await removePushRegistration(); } catch (error) { /* abaikan */ }
+      stopPresence();
       signOut(auth);
     }
 
@@ -3284,13 +3453,13 @@
       if (Notification.permission === "denied") {
         showDialog(IS_IOS
           ? "Notifikasi diblokir. Buka Pengaturan iPhone, pilih Notifikasi, cari RV Chat, lalu izinkan notifikasi."
-          : "Notifikasi diblokir. Buka pengaturan situs di browser (ikon gembok di address bar), izinkan notifikasi, lalu muat ulang halaman.", [], null, "Tutup");
+          : "Notifikasi diblokir. Buka pengaturan situs di browser (ikon gembok di address bar), izinkan notifikasi, lalu muat ulang halaman.", [{ label: "Cek masalah notifikasi", run: showDiagnostics }], null, "Tutup");
         return;
       }
 
       if (Notification.permission === "granted" && notifEnabled()) {
         const sub = pushSupported() ? await currentPushSub() : null;
-        const actions = [{ label: "Kirim tes notifikasi", run: testNotification }];
+        const actions = [{ label: "Kirim tes notifikasi", run: testNotification }, { label: "Cek masalah notifikasi", run: showDiagnostics }];
         let text;
         if (sub) {
           text = "Notifikasi aktif. Pesan baru masuk ke perangkat ini, termasuk saat aplikasi ditutup.";
@@ -3305,10 +3474,98 @@
         return;
       }
 
-      showDialog("Aktifkan notifikasi supaya kamu tahu ada pesan baru.", [{ label: "Aktifkan notifikasi", run: enableNotifications }], null, "Nanti");
+      showDialog("Aktifkan notifikasi supaya kamu tahu ada pesan baru.", [{ label: "Aktifkan notifikasi", run: enableNotifications }, { label: "Cek masalah notifikasi", run: showDiagnostics }], null, "Nanti");
     }
 
     $("homeNotifyBtn").addEventListener("click", openNotifySettings);
+
+    $("inBanner").addEventListener("click", () => {
+      const node = $("inBanner");
+      node.classList.add("hidden");
+      openRoomFromPush(node.dataset.room);
+    });
+
+    async function showDiagnostics() {
+      const lines = [];
+      const mark = (good, text) => lines.push(`${good ? "✅" : "❌"} ${text}`);
+      mark(window.isSecureContext, "Koneksi aman (HTTPS)");
+      mark("serviceWorker" in navigator, "Service worker didukung");
+      const reg = await getSwReg();
+      mark(!!(reg && reg.active), "Service worker aktif");
+      const hasNotif = "Notification" in window;
+      mark(hasNotif, IS_IOS && !IS_STANDALONE && !hasNotif ? "Notifikasi tersedia (di iPhone harus dibuka dari ikon layar utama)" : "Notifikasi didukung browser");
+      if (hasNotif) mark(Notification.permission === "granted", `Izin notifikasi: ${Notification.permission === "default" ? "belum diminta" : Notification.permission}`);
+      mark(notifEnabled(), "Notifikasi diaktifkan di aplikasi");
+      if (currentRoom) mark(!isMuted(currentRoom.id), "Room ini tidak dibisukan");
+      if (pushSupported()) {
+        mark(!!(await currentPushSub()), "Perangkat ini punya langganan push");
+        try { mark((await get(ref(db, `pushSubs/${me.uid}`))).exists(), "Langganan push tersimpan di server"); } catch (error) { mark(false, "Langganan push tersimpan di server"); }
+      } else {
+        mark(false, "Push saat aplikasi ditutup tersedia");
+      }
+      lines.push("", "Notifikasi saat aplikasi ditutup juga butuh Cloud Function terpasang (folder functions/). Tanpa itu, notifikasi hanya muncul selama aplikasi masih terbuka di latar belakang.");
+      showDialog(lines.join("\n"), [{ label: "Kirim tes notifikasi", run: testNotification }], null, "Tutup");
+    }
+
+    /* Pembaruan aplikasi */
+    const UPDATE_CHECK_KEY = "simple-chat-update-check";
+    let updateAvailable = null;
+
+    async function fetchRemoteVersion() {
+      const response = await fetch(`index.html?nocache=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const match = (await response.text()).match(new RegExp('APP_VERSION = "([0-9A-Za-z._-]+)"'));
+      return match ? match[1] : null;
+    }
+
+    function updateUpdateUi() {
+      const banner = $("updateBanner");
+      banner.classList.toggle("hidden", !updateAvailable);
+      if (updateAvailable) $("updateText").replaceChildren(el("strong", "", "Versi baru tersedia"), document.createTextNode(`Kamu memakai ${APP_VERSION}, versi terbaru ${updateAvailable}.`));
+    }
+
+    function offerUpdate() {
+      showDialog(`Versi baru tersedia (${updateAvailable}). Kamu memakai ${APP_VERSION}. Perbarui sekarang?`, [{ label: "Perbarui sekarang", run: applyUpdate }], null, "Nanti");
+    }
+
+    async function checkForUpdate(manual) {
+      if (manual) toast("Memeriksa pembaruan...");
+      try {
+        const remote = await fetchRemoteVersion();
+        localStorage.setItem(UPDATE_CHECK_KEY, String(Date.now()));
+        updateAvailable = remote && remote !== APP_VERSION ? remote : null;
+        updateUpdateUi();
+        if (!manual) return;
+        if (updateAvailable) offerUpdate();
+        else showDialog(`Aplikasi sudah versi terbaru (${APP_VERSION}).\nKalau tampilan terasa lama atau ada yang tidak sinkron, muat ulang dan bersihkan cache.`, [{ label: "Muat ulang & bersihkan cache", run: applyUpdate }], null, "Tutup");
+      } catch (error) {
+        if (manual) toast("Gagal memeriksa pembaruan. Cek koneksi internet.");
+      }
+    }
+
+    // Mengganti cache dan memuat ulang (di iPhone yang dipasang di layar utama tidak ada tombol refresh).
+    async function applyUpdate() {
+      toast("Memperbarui aplikasi...");
+      try {
+        const reg = await getSwReg();
+        if (reg) await Promise.race([reg.update(), new Promise((resolve) => setTimeout(resolve, 3000))]);
+      } catch (error) { /* lanjut saja */ }
+      try {
+        for (const key of await caches.keys()) { if (key !== "rv-chat-firebase-sdk") await caches.delete(key); }
+      } catch (error) { /* abaikan */ }
+      location.reload();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || !booted) return;
+      if (Date.now() - Number(localStorage.getItem(UPDATE_CHECK_KEY) || 0) > 15 * 60 * 1000) checkForUpdate(false);
+    });
+    $("updateNowBtn").addEventListener("click", applyUpdate);
+    $("homeUpdateBtn").addEventListener("click", () => { $("homeMenu").classList.add("hidden"); checkForUpdate(true); });
+    $("profileUpdate").addEventListener("click", () => checkForUpdate(true));
+    $("newChatFab").addEventListener("click", () => $("addBtn").click());
+    $("appVersion").textContent = `RV Chat versi ${APP_VERSION}`;
+
 
     /* Ajakan memasang aplikasi */
     window.addEventListener("beforeinstallprompt", (event) => {
@@ -3364,7 +3621,10 @@
     fitViewport();
 
     /* ================= Profil orang lain & info room ================= */
+    let sheetUid = null;   // uid yang sedang ditampilkan di kartu profil (untuk status online live)
+
     function showSheet({ avatar, name, user, meta, action }) {
+      sheetUid = null;
       $("sheetAvatar").replaceChildren(avatar);
       $("sheetName").textContent = name;
       $("sheetUser").textContent = user || "";
@@ -3378,7 +3638,19 @@
       $("userSheet").classList.remove("hidden");
     }
 
-    function closeSheet() { $("userSheet").classList.add("hidden"); }
+    function closeSheet() {
+      $("userSheet").classList.add("hidden");
+      sheetUid = null;
+    }
+
+    function refreshSheetStatus() {
+      const box = $("sheetStatus");
+      if (!sheetUid) { box.textContent = ""; box.classList.remove("online"); return; }
+      const online = isOnline(sheetUid);
+      const last = lastSeenOf(sheetUid);
+      box.textContent = online ? "online" : (last ? `terakhir dilihat ${lastSeenLabel(last)}` : "");
+      box.classList.toggle("online", online);
+    }
 
     function openUserSheet(uid) {
       const user = usersMap[uid];
@@ -3409,6 +3681,8 @@
         meta: user.createdAt ? `Bergabung ${dateFmt.format(new Date(user.createdAt))}` : "",
         action
       });
+      sheetUid = uid;
+      refreshSheetStatus();
     }
 
     function openGroupSheet() {
